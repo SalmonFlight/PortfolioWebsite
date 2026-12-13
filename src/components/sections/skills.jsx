@@ -1,4 +1,3 @@
-// src/components/sections/skills.jsx
 import FadeIn from '../common/FadeIn';
 
 const Skills = () => {
@@ -18,32 +17,25 @@ const Skills = () => {
   ];
 
   return (
-    <section id="skills" className="wrap chapter">
-        <div className="split">
-          <FadeIn>
-            <h2>Skills</h2>
-            <p className="mt-3">
-              My tech stack.
-            </p>
-          </FadeIn>
-
-          <div className="grid sm:grid-cols-3 gap-8">
-            {skillCategories.map((category, column) => (
-                <div key={category.name} className="skill-column">
-                  <h3 className="label">
-                    {category.name}
-                  </h3>
-                  <div className="mt-3 space-y-1.5">
-                    {category.skills.map((skill, row) => (
-                      <FadeIn key={skill} className="text-ink" delay={column * 0.07 + row * 0.05}>
-                        {skill}
-                      </FadeIn>
-                    ))}
-                  </div>
-                </div>
-            ))}
+    <section id="skills" className="wrap profile">
+      <FadeIn>
+        <h2>Skills</h2>
+        <p>My tech stack.</p>
+      </FadeIn>
+      <div>
+        {skillCategories.map((category, column) => (
+          <div key={category.name} className="skill-row">
+            <h3>{category.name}</h3>
+            <ul>
+              {category.skills.map((skill, row) => (
+                <FadeIn as="li" key={skill} delay={column * 0.04 + row * 0.035}>
+                  {skill}
+                </FadeIn>
+              ))}
+            </ul>
           </div>
-        </div>
+        ))}
+      </div>
     </section>
   );
 };

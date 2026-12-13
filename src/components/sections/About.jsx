@@ -1,13 +1,11 @@
-// src/components/sections/About.jsx
 import FadeIn from '../common/FadeIn';
 
 const About = () => {
   return (
     <section className="wrap chapter" id="about">
-      <div className="split">
+      <div className="profile">
         <FadeIn as="h2">About</FadeIn>
         <div className="bio">
-
           <FadeIn as="p">
             I'm Aaron, a Computer Science student in Hong Kong who likes building
             things that actually work. Most of what I know came from breaking my

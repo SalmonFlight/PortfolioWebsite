@@ -1,4 +1,3 @@
-// src/components/sections/Contributions.jsx
 import FadeIn from '../common/FadeIn';
 
 const Contributions = () => {
@@ -24,28 +23,19 @@ const Contributions = () => {
   return (
     <section className="wrap chapter" id="contributions">
       <FadeIn className="heading">
-          <h2>
-            Leadership & Contributions
-          </h2>
-          <p>
-            Organizing events and coordinating across teams.
-          </p>
+        <h2>Leadership <em>&amp; Contributions</em></h2>
+        <p>Organizing events and coordinating across teams.</p>
       </FadeIn>
-
-      <div>
-        {contributions.map(item => (
-          <article key={item.id} className="entry">
-            <FadeIn>
-              <div className="label meta">
-                <span>{item.year}</span>
-              </div>
-              <h3>{item.title}</h3>
-              <p className="subtitle">{item.organization}</p>
-            </FadeIn>
-            <FadeIn as="p" delay={0.14}>{item.description}</FadeIn>
-          </article>
-        ))}
-      </div>
+      {contributions.map(item => (
+        <article key={item.id} className="event">
+          <FadeIn className="date">{item.year}</FadeIn>
+          <FadeIn delay={0.05}>
+            <h3>{item.title}</h3>
+            <p className="organization">{item.organization}</p>
+          </FadeIn>
+          <FadeIn as="p" delay={0.1}>{item.description}</FadeIn>
+        </article>
+      ))}
     </section>
   );
 };

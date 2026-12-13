@@ -1,26 +1,12 @@
-// src/components/layout/footer.jsx
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
-
+export default function Footer() {
   return (
-    <footer>
-      <div className="wrap">
-        <div className="flex flex-wrap justify-between gap-4">
-          <p>
-            © {currentYear} Aaron. All rights reserved.
-          </p>
-          <div className="flex gap-6">
-            <a href="https://github.com/SalmonFlight" target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-            <a href="https://www.linkedin.com/in/brayden-aaron-santoso/" target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-          </div>
-        </div>
+    <footer className="wrap">
+      <p>© {new Date().getFullYear()} Aaron. All rights reserved.</p>
+      <div className="socials">
+        <a href="https://github.com/SalmonFlight" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/brayden-aaron-santoso/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
+      <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0 })}>↑</button>
     </footer>
   );
-};
-
-export default Footer;
+}

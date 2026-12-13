@@ -1,37 +1,28 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
-import HarbourClouds from '../common/HarbourClouds';
+import Harbour from '../common/Harbour';
+import useReducedMotion from '../common/useReducedMotion';
 
 export default function Hero() {
   const hero = useRef(null);
-  const scene = useRef(null);
   const [paused, setPaused] = useState(false);
+  const reduced = useReducedMotion();
   const visible = useInView(hero);
   const { scrollYProgress } = useScroll({
     target: hero,
     offset: ['start start', 'end start'],
   });
-  const parallax = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
-
-  function followPointer(event) {
-    if (paused || event.pointerType !== 'mouse') return;
-    const bounds = hero.current.getBoundingClientRect();
-    const offset = (event.clientX - bounds.left) / bounds.width - 0.5;
-    scene.current.style.setProperty('--pan', `${-offset * 2}%`);
-  }
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '9%']);
 
   return (
-    <section className="hero" ref={hero} data-paused={paused || !visible}
-      onPointerMove={followPointer}
-      onPointerLeave={() => scene.current.style.removeProperty('--pan')}>
-      <div className="harbour" ref={scene}>
-        <motion.div className="landscape" style={{ y: paused ? 0 : parallax }}>
-          <HarbourClouds running={visible && !paused} />
-        </motion.div>
-      </div>
+    <section className="hero" ref={hero}>
+      <motion.div className="print" style={{ y: reduced || paused ? 0 : y }}>
+        <Harbour running={visible && !paused && !reduced} />
+      </motion.div>
       <div className="wrap intro">
         <p className="status">Open to opportunities</p>
-        <h1>Aaron</h1>
+        <h1>Aaron<span aria-hidden="true" /></h1>
+        <p className="role">Full-stack dev · Python/Django · Tailwind</p>
         <div className="location">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
             <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
@@ -40,8 +31,7 @@ export default function Hero() {
           Hong Kong
           <span>International Student</span>
         </div>
-        <p className="role">Full-stack dev · Python/Django · Tailwind</p>
-        <p>Open to internships of any kind, Winter or Summer start.</p>
+        <p className="availability">Open to internships of any kind, Winter or Summer start.</p>
         <div className="actions">
           <a href="#work" className="primary">View My Work</a>
           <a href="/Brayden_Aaron_Santoso_Resume.pdf" target="_blank"
@@ -64,12 +54,14 @@ export default function Hero() {
           </a>
         </div>
       </div>
-      <button className="motion-toggle" onClick={() => setPaused(!paused)}
-        aria-label={paused ? 'Play skyline animation' : 'Pause skyline animation'}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <path d={paused ? 'M4 2 14 8 4 14Z' : 'M4 2h3v12H4zM9 2h3v12H9z'} />
-        </svg>
-      </button>
+      {!reduced && (
+        <button className="motion-toggle" onClick={() => setPaused(!paused)}
+          aria-label={paused ? 'Play skyline animation' : 'Pause skyline animation'}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d={paused ? 'M4 2 14 8 4 14Z' : 'M4 2h3v12H4zM9 2h3v12H9z'} />
+          </svg>
+        </button>
+      )}
     </section>
   );
 }
