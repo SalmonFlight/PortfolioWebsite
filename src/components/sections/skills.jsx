@@ -18,26 +18,26 @@ const Skills = () => {
   ];
 
   return (
-    <section id="skills" className="max-w-7xl mx-auto px-6 lg:px-8 py-24 border-t border-slate-800">
+    <section id="skills" className="wrap chapter">
       <FadeIn>
-        <div className="grid lg:grid-cols-4 gap-12">
+        <div className="split">
           <div className="lg:col-span-1">
-            <h2 className="font-serif text-4xl font-bold text-white">Skills</h2>
-            <p className="mt-3 text-slate-400 text-sm">
+            <h2>Skills</h2>
+            <p className="mt-3">
               My tech stack.
             </p>
           </div>
 
-          <div className="lg:col-span-3 grid md:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-3 gap-8">
             {skillCategories.map((category, index) => (
               <FadeIn key={category.name} delay={index * 0.1}>
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <h3 className="label">
                     {category.name}
                   </h3>
                   <div className="mt-3 space-y-1.5">
                     {category.skills.map((skill) => (
-                      <div key={skill} className="text-slate-300 text-sm">
+                      <div key={skill} className="text-ink">
                         {skill}
                       </div>
                     ))}

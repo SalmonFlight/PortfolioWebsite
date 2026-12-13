@@ -1,5 +1,3 @@
-// src/components/sections/projects.jsx
-import { motion } from 'framer-motion';
 import FadeIn from '../common/FadeIn';
 
 const Projects = () => {
@@ -43,87 +41,42 @@ const Projects = () => {
   ];
 
   return (
-    <section id="work" className="max-w-7xl mx-auto px-6 lg:px-8 py-24 border-t border-slate-800">
-      <FadeIn>
-        <div className="mb-16">
-          <h2 className="font-serif text-4xl font-bold text-white">
-            Featured Work
-          </h2>
-          <p className="mt-3 text-lg text-slate-400 max-w-2xl">
-            Full-stack applications built from scratch, not tutorials.
-          </p>
-        </div>
+    <section className="wrap chapter" id="work">
+      <FadeIn className="heading">
+        <h2>Featured <em>Work</em></h2>
+        <p>Full-stack applications built from scratch, not tutorials.</p>
       </FadeIn>
-
-      <div className="space-y-20">
-        {projects.map((project, index) => (
-          <FadeIn key={project.id} delay={index * 0.1}>
-            <motion.div
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="border-t border-slate-800 pt-12 first:border-t-0 first:pt-0"
-            >
-              <div className="grid lg:grid-cols-2 gap-12">
-                {/* Left Column - Overview */}
-                <div>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span className="text-sm font-mono text-slate-500">#{String(index + 1).padStart(2, '0')}</span>
-                    <span className="text-xs text-slate-600 border border-slate-800 rounded-full px-3 py-0.5">
-                      {project.year}
-                    </span>
-                  </div>
-                  <h3 className="font-serif text-2xl font-bold text-white">{project.title}</h3>
-                  <p className="text-sm text-amber-400/80 mt-1">{project.subtitle}</p>
-                  
-                  <div className="mt-6">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Overview</h4>
-                    <p className="mt-2 text-slate-400 leading-relaxed">{project.overview}</p>
-                  </div>
-
-                  <div className="mt-6">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Outcomes</h4>
-                    <p className="mt-2 text-slate-300">{project.outcomes}</p>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap gap-4">
-                    {project.githubLink !== "#" && (
-                      <a href={project.githubLink} target="_blank" rel="noopener noreferrer" className="text-sm text-amber-400 hover:text-amber-300 transition-colors">
-                        View on GitHub →
-                      </a>
-                    )}
-                    {project.liveLink !== "#" && (
-                      <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="text-sm text-amber-400 hover:text-amber-300 transition-colors">
-                        Live Demo →
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right Column - Tech Stack */}
-                <div>
-                  <div className="border border-slate-800 rounded-xl p-6 bg-slate-900/30">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Tech Stack</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {project.tech.map((tech) => (
-                        <span
-                          key={tech}
-                          className="font-mono text-xs text-slate-400 border border-slate-700/50 rounded-full px-3 py-1"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-4 border border-slate-800 rounded-xl p-8 bg-slate-900/20 flex items-center justify-center">
-                    <span className="text-4xl opacity-20">{project.icon}</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </FadeIn>
-        ))}
-      </div>
+      {projects.map((project, index) => (
+        <FadeIn key={project.id} className="entry">
+          <div>
+            <p className="label meta">
+              <span>#{String(index + 1).padStart(2, '0')}</span>
+              <span>{project.year}</span>
+              <span>{project.icon}</span>
+            </p>
+            <h3>{project.title}</h3>
+            <p className="subtitle">{project.subtitle}</p>
+          </div>
+          <div className="story">
+            <h4>Overview</h4>
+            <p>{project.overview}</p>
+            <h4>Outcomes</h4>
+            <p>{project.outcomes}</p>
+            <div className="flex flex-wrap gap-6 mt-6">
+              {project.githubLink !== "#" && (
+                <a href={project.githubLink} target="_blank" rel="noopener noreferrer">View on GitHub →</a>
+              )}
+              {project.liveLink !== "#" && (
+                <a href={project.liveLink} target="_blank" rel="noopener noreferrer">Live Demo →</a>
+              )}
+            </div>
+          </div>
+          <div className="stack">
+            <h4>Tech Stack</h4>
+            {project.tech.map(tech => <span key={tech}>{tech}</span>)}
+          </div>
+        </FadeIn>
+      ))}
     </section>
   );
 };

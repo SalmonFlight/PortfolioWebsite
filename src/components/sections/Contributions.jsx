@@ -22,30 +22,28 @@ const Contributions = () => {
   ];
 
   return (
-    <section id="contributions" className="max-w-7xl mx-auto px-6 lg:px-8 py-24 border-t border-slate-800">
-      <FadeIn>
-        <div className="mb-12">
-          <h2 className="font-serif text-4xl font-bold text-white">
+    <section className="wrap chapter" id="contributions">
+      <FadeIn className="heading">
+          <h2>
             Leadership & Contributions
           </h2>
-          <p className="mt-3 text-lg text-slate-400 max-w-2xl">
+          <p>
             Organizing events and coordinating across teams.
           </p>
-        </div>
       </FadeIn>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div>
         {contributions.map((item, index) => (
-          <FadeIn key={item.id} delay={index * 0.1}>
-            <div className="border border-slate-800 rounded-xl p-6 bg-slate-900/30 hover:border-slate-700 transition-all hover:-translate-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-3xl">{item.icon}</span>
-                <span className="text-xs font-mono text-slate-500">{item.year}</span>
+          <FadeIn key={item.id} delay={index * 0.1} className="entry">
+            <div>
+              <div className="label meta">
+                <span>{item.icon}</span>
+                <span>{item.year}</span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold text-white">{item.title}</h3>
-              <p className="text-sm text-amber-400/80">{item.organization}</p>
-              <p className="mt-3 text-sm text-slate-400 leading-relaxed">{item.description}</p>
+              <h3>{item.title}</h3>
+              <p className="subtitle">{item.organization}</p>
             </div>
+            <p>{item.description}</p>
           </FadeIn>
         ))}
       </div>

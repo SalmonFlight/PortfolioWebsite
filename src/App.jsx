@@ -2,17 +2,17 @@
 import Layout from './components/layout/Layout';
 import Hero from './components/sections/Hero';
 import About from './components/sections/About';
-import Projects from './components/sections/projects';      // ← lowercase 'p'
-import Skills from './components/sections/skills';          // ← lowercase 's'
-import Contributions from './components/sections/Contributions'; // ← capital 'C' with 's'
-import Contact from './components/sections/contact';        // ← lowercase 'c'
+import Projects from './components/sections/projects';
+import Skills from './components/sections/skills';
+import Contributions from './components/sections/Contributions';
+import Contact from './components/sections/contact';
 
 function App() {
   return (
     <Layout>
       <Hero />
-      <About />
       <Projects />
+      <About />
       <Skills />
       <Contributions />
       <Contact />
