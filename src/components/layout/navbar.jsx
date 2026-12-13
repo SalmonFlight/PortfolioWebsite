@@ -1,7 +1,9 @@
+import { motion, useScroll } from 'framer-motion';
 import { useRef, useState } from 'react';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
   const toggle = useRef(null);
 
   function closeOnEscape(event) {
@@ -29,6 +31,7 @@ export default function Navbar() {
           <a href="#contact">Get in Touch<span className="md:hidden"> →</span></a>
         </div>
       </div>
+      <motion.div className="reading-progress" style={{ scaleX: scrollYProgress }} />
     </nav>
   );
 }

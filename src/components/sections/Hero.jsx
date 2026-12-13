@@ -1,9 +1,35 @@
+import { useRef, useState } from 'react';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import harbour from '../../assets/harbour.webp';
 
 export default function Hero() {
+  const hero = useRef(null);
+  const scene = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const visible = useInView(hero);
+  const { scrollYProgress } = useScroll({
+    target: hero,
+    offset: ['start start', 'end start'],
+  });
+  const parallax = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
+
+  function followPointer(event) {
+    if (paused || event.pointerType !== 'mouse') return;
+    const bounds = hero.current.getBoundingClientRect();
+    const offset = (event.clientX - bounds.left) / bounds.width - 0.5;
+    scene.current.style.setProperty('--pan', `${-offset * 2}%`);
+  }
+
   return (
-    <section className="hero">
-      <img className="harbour" src={harbour} alt="" fetchPriority="high" />
+    <section className="hero" ref={hero} data-paused={paused || !visible}
+      onPointerMove={followPointer}
+      onPointerLeave={() => scene.current.style.removeProperty('--pan')}>
+      <div className="harbour" ref={scene}>
+        <motion.div className="landscape" style={{ y: paused ? 0 : parallax }}>
+          <img src={harbour} alt="" fetchPriority="high" />
+          <div className="mist" />
+        </motion.div>
+      </div>
       <div className="wrap intro">
         <p className="status">Open to opportunities</p>
         <h1>Aaron</h1>
@@ -39,6 +65,12 @@ export default function Hero() {
           </a>
         </div>
       </div>
+      <button className="motion-toggle" onClick={() => setPaused(!paused)}
+        aria-label={paused ? 'Play skyline animation' : 'Pause skyline animation'}>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d={paused ? 'M4 2 14 8 4 14Z' : 'M4 2h3v12H4zM9 2h3v12H9z'} />
+        </svg>
+      </button>
     </section>
   );
 }

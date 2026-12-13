@@ -48,7 +48,7 @@ const Projects = () => {
       </div>
       {projects.map((project, index) => (
         <article key={project.id} className="wrap entry">
-          <div>
+          <FadeIn className="project-title">
             <p className="label meta">
               <span>#{String(index + 1).padStart(2, '0')}</span>
               <span>{project.year}</span>
@@ -59,7 +59,7 @@ const Projects = () => {
               <h4>Tech Stack</h4>
               {project.tech.map(tech => <span key={tech}>{tech}</span>)}
             </div>
-          </div>
+          </FadeIn>
           <FadeIn className="story">
             <h4>Overview</h4>
             <p>{project.overview}</p>
