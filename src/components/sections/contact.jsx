@@ -25,15 +25,14 @@ const Contact = () => {
 
   return (
     <section className="wrap chapter" id="contact">
-      <FadeIn>
         <div className="closing">
-          <h2>Let's work together</h2>
+          <FadeIn as="h2">Let's work together</FadeIn>
           <p>
             I'm always open to discussing new projects, creative ideas, or
             opportunities to be part of your vision.
           </p>
 
-          <div className="contact-details">
+          <FadeIn className="contact-details" delay={0.16}>
             <div>
               <p>Email me directly:</p>
               <div className="flex flex-wrap items-center gap-4">
@@ -69,9 +68,8 @@ const Contact = () => {
                 </a>
               </div>
             </div>
-          </div>
+          </FadeIn>
         </div>
-      </FadeIn>
     </section>
   );
 };

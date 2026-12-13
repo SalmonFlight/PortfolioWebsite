@@ -19,33 +19,31 @@ const Skills = () => {
 
   return (
     <section id="skills" className="wrap chapter">
-      <FadeIn>
         <div className="split">
-          <div className="lg:col-span-1">
+          <FadeIn>
             <h2>Skills</h2>
             <p className="mt-3">
               My tech stack.
             </p>
-          </div>
+          </FadeIn>
 
           <div className="grid sm:grid-cols-3 gap-8">
-            {skillCategories.map(category => (
-                <div key={category.name}>
+            {skillCategories.map((category, column) => (
+                <div key={category.name} className="skill-column">
                   <h3 className="label">
                     {category.name}
                   </h3>
                   <div className="mt-3 space-y-1.5">
-                    {category.skills.map((skill) => (
-                      <div key={skill} className="text-ink">
+                    {category.skills.map((skill, row) => (
+                      <FadeIn key={skill} className="text-ink" delay={column * 0.07 + row * 0.05}>
                         {skill}
-                      </div>
+                      </FadeIn>
                     ))}
                   </div>
                 </div>
             ))}
           </div>
         </div>
-      </FadeIn>
     </section>
   );
 };

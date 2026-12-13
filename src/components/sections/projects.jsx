@@ -42,10 +42,10 @@ const Projects = () => {
 
   return (
     <section className="chapter" id="work">
-      <div className="wrap heading">
+      <FadeIn className="wrap heading">
         <h2>Featured <em>Work</em></h2>
         <p>Full-stack applications built from scratch, not tutorials.</p>
-      </div>
+      </FadeIn>
       {projects.map((project, index) => (
         <article key={project.id} className="wrap entry">
           <FadeIn className="project-title">
@@ -60,7 +60,7 @@ const Projects = () => {
               {project.tech.map(tech => <span key={tech}>{tech}</span>)}
             </div>
           </FadeIn>
-          <FadeIn className="story">
+          <FadeIn className="story" delay={0.12}>
             <h4>Overview</h4>
             <p>{project.overview}</p>
             <h4>Outcomes</h4>

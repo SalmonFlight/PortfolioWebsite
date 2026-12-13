@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
-import harbour from '../../assets/harbour.webp';
+import HarbourClouds from '../common/HarbourClouds';
 
 export default function Hero() {
   const hero = useRef(null);
@@ -26,8 +26,7 @@ export default function Hero() {
       onPointerLeave={() => scene.current.style.removeProperty('--pan')}>
       <div className="harbour" ref={scene}>
         <motion.div className="landscape" style={{ y: paused ? 0 : parallax }}>
-          <img src={harbour} alt="" fetchPriority="high" />
-          <div className="mist" />
+          <HarbourClouds running={visible && !paused} />
         </motion.div>
       </div>
       <div className="wrap intro">
