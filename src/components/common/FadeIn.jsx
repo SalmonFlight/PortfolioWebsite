@@ -1,14 +1,14 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
-export default function FadeIn({ children, delay = 0, className = '' }) {
+export default function FadeIn({ children, className = '' }) {
   const reduced = useReducedMotion();
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: reduced ? 0 : 0.55, delay: reduced ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
+      initial={reduced ? false : { opacity: 0.76, y: 6 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '0px 0px -5% 0px' }}
+      transition={{ duration: reduced ? 0 : 0.36, ease: [0.2, 0.7, 0.25, 1] }}
     >
       {children}
     </motion.div>

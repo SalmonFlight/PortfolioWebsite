@@ -41,23 +41,26 @@ const Projects = () => {
   ];
 
   return (
-    <section className="wrap chapter" id="work">
-      <FadeIn className="heading">
+    <section className="chapter" id="work">
+      <div className="wrap heading">
         <h2>Featured <em>Work</em></h2>
         <p>Full-stack applications built from scratch, not tutorials.</p>
-      </FadeIn>
+      </div>
       {projects.map((project, index) => (
-        <FadeIn key={project.id} className="entry">
+        <article key={project.id} className="wrap entry">
           <div>
             <p className="label meta">
               <span>#{String(index + 1).padStart(2, '0')}</span>
               <span>{project.year}</span>
-              <span>{project.icon}</span>
             </p>
             <h3>{project.title}</h3>
             <p className="subtitle">{project.subtitle}</p>
+            <div className="stack">
+              <h4>Tech Stack</h4>
+              {project.tech.map(tech => <span key={tech}>{tech}</span>)}
+            </div>
           </div>
-          <div className="story">
+          <FadeIn className="story">
             <h4>Overview</h4>
             <p>{project.overview}</p>
             <h4>Outcomes</h4>
@@ -70,12 +73,8 @@ const Projects = () => {
                 <a href={project.liveLink} target="_blank" rel="noopener noreferrer">Live Demo →</a>
               )}
             </div>
-          </div>
-          <div className="stack">
-            <h4>Tech Stack</h4>
-            {project.tech.map(tech => <span key={tech}>{tech}</span>)}
-          </div>
-        </FadeIn>
+          </FadeIn>
+        </article>
       ))}
     </section>
   );

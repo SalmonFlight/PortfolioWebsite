@@ -23,21 +23,20 @@ const Contributions = () => {
 
   return (
     <section className="wrap chapter" id="contributions">
-      <FadeIn className="heading">
+      <div className="heading">
           <h2>
             Leadership & Contributions
           </h2>
           <p>
             Organizing events and coordinating across teams.
           </p>
-      </FadeIn>
+      </div>
 
       <div>
-        {contributions.map((item, index) => (
-          <FadeIn key={item.id} delay={index * 0.1} className="entry">
+        {contributions.map(item => (
+          <FadeIn key={item.id} className="entry">
             <div>
               <div className="label meta">
-                <span>{item.icon}</span>
                 <span>{item.year}</span>
               </div>
               <h3>{item.title}</h3>

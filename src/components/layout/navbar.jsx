@@ -16,7 +16,7 @@ export default function Navbar() {
       if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
     }}>
       <div className="wrap bar">
-        <a href="/" className="brand">Aaron</a>
+        <a href="/" className="brand"><span aria-hidden="true" />Aaron</a>
         <button ref={toggle} className="menu" aria-label="Toggle menu"
           aria-expanded={isOpen} aria-controls="links" onClick={() => setIsOpen(!isOpen)}>
           <span /><span />

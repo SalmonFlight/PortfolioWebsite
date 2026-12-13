@@ -29,9 +29,8 @@ const Skills = () => {
           </div>
 
           <div className="grid sm:grid-cols-3 gap-8">
-            {skillCategories.map((category, index) => (
-              <FadeIn key={category.name} delay={index * 0.1}>
-                <div>
+            {skillCategories.map(category => (
+                <div key={category.name}>
                   <h3 className="label">
                     {category.name}
                   </h3>
@@ -43,7 +42,6 @@ const Skills = () => {
                     ))}
                   </div>
                 </div>
-              </FadeIn>
             ))}
           </div>
         </div>

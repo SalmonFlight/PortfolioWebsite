@@ -43,6 +43,7 @@ const Contact = () => {
                 <button
                   onClick={handleCopy}
                   aria-live="polite"
+                  data-copied={copied}
                 >
                   {copied ? 'Copied!' : 'Copy'}
                 </button>
@@ -56,7 +57,6 @@ const Contact = () => {
                   href="https://github.com/SalmonFlight"
                   target="_blank"
                   rel="noopener noreferrer"
-
                 >
                   GitHub
                 </a>
@@ -64,7 +64,6 @@ const Contact = () => {
                   href="https://www.linkedin.com/in/brayden-aaron-santoso/"
                   target="_blank"
                   rel="noopener noreferrer"
-
                 >
                   LinkedIn
                 </a>
