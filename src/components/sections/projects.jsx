@@ -1,31 +1,86 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useSpring } from 'framer-motion';
 import useReducedMotion from '../common/useReducedMotion';
 import FadeIn from '../common/FadeIn';
+import './projects.css';
 
-function Project({ project, index }) {
-  const [open, setOpen] = useState(index === 0);
+function projectNumber(index) {
+  return `#${String(index + 1).padStart(2, '0')}`;
+}
+
+function Artwork({ index, className }) {
+  return <span className={className} style={{ backgroundPositionX: `${index * 50}%` }} />;
+}
+
+function WorkPreview({ projects, selected }) {
   const reduced = useReducedMotion();
+  const x = useSpring(0, { stiffness: 190, damping: 27 });
+  const y = useSpring(0, { stiffness: 190, damping: 27 });
+
+  function moveArtwork(event) {
+    if (reduced || event.pointerType === 'touch') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    x.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 28);
+    y.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 28);
+  }
+
+  function resetArtwork() {
+    x.set(0);
+    y.set(0);
+  }
+
+  return (
+    <div className="work-preview" aria-hidden="true">
+      <div className="work-mat" onPointerMove={moveArtwork} onPointerLeave={resetArtwork}>
+        <div className="work-frame">
+          {projects.map((project, index) => (
+            <div key={project.id} className="work-registration" data-selected={selected === index}>
+              <span>{projectNumber(index)}</span>
+              <span>{project.year}</span>
+            </div>
+          ))}
+          <div className="work-drift">
+            <motion.div className="work-tracking" style={{ x: reduced ? 0 : x, y: reduced ? 0 : y }}>
+              {projects.map((project, index) => (
+                <div key={project.id} className="work-slide" data-selected={selected === index}>
+                  <Artwork index={index} className="work-art" />
+                </div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+        <div className="work-ticks">
+          {projects.map((project, index) => <span key={project.id} data-selected={selected === index} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Project({ project, index, open, onToggle, onPreview, onReset }) {
   const panel = `project-${project.id}`;
 
   return (
-    <article className="project">
+    <article className="work-row" data-open={open}>
       <h3>
-        <button className="project-toggle" aria-expanded={open} aria-controls={panel}
-          onClick={() => setOpen(!open)}>
-          <span className="number">#{String(index + 1).padStart(2, '0')}</span>
+        <button className="work-trigger" aria-expanded={open} aria-controls={panel}
+          onClick={onToggle}
+          onPointerEnter={event => event.pointerType === 'mouse' && onPreview()}
+          onPointerLeave={event => event.pointerType === 'mouse' && onReset()}
+          onFocus={event => event.currentTarget.matches(':focus-visible') && onPreview()}
+          onBlur={onReset}>
+          <span className="work-number">{projectNumber(index)}</span>
           <span className="project-name">{project.title}</span>
-          <span className="project-kind">{project.subtitle}</span>
-          <span className="year">{project.year}</span>
-          <span className="plus" aria-hidden="true" />
+          <span className="work-kind">{project.subtitle}</span>
+          <span className="work-year">{project.year}</span>
+          <span className="work-plus" aria-hidden="true" />
         </button>
       </h3>
-      <motion.div id={panel} inert={!open} className="panel"
-        initial={false}
-        animate={{ height: open ? 'auto' : 0, opacity: open ? 1 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.42, ease: [0.22, 0.78, 0.24, 1] }}>
-        <div className="spread">
-          <div className="plate" style={{ backgroundPositionX: `${index * 50}%` }} aria-hidden="true" />
+      <div id={panel} inert={!open} className="work-panel">
+        <div className="work-panel-clip">
+          <div className="work-illustration" aria-hidden="true">
+            <Artwork index={index} className="work-art" />
+          </div>
           <div className="story">
             <h4>Overview</h4>
             <p>{project.overview}</p>
@@ -45,12 +100,14 @@ function Project({ project, index }) {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </article>
   );
 }
 
 const Projects = () => {
+  const [open, setOpen] = useState([0]);
+  const [previewed, setPreviewed] = useState(null);
   const projects = [
     {
       id: 1,
@@ -91,14 +148,26 @@ const Projects = () => {
   ];
 
   return (
-    <section className="wrap chapter" id="work">
+    <section className="wrap chapter work-index" id="work">
       <FadeIn className="heading">
         <h2>Featured <em>Work</em></h2>
         <p>Full-stack applications built from scratch, not tutorials.</p>
       </FadeIn>
-      {projects.map((project, index) => (
-        <Project key={project.id} project={project} index={index} />
-      ))}
+      <div className="work-desk">
+        <div className="work-list">
+          {projects.map((project, index) => (
+            <Project key={project.id} project={project} index={index}
+              open={open.includes(index)}
+              onToggle={() => setOpen(current => current.includes(index)
+                  ? current.filter(item => item !== index)
+                  : [...current, index])}
+              onPreview={() => setPreviewed(index)}
+              onReset={() => setPreviewed(current => current === index ? null : current)}
+            />
+          ))}
+        </div>
+        <WorkPreview projects={projects} selected={previewed ?? open.at(-1) ?? 0} />
+      </div>
     </section>
   );
 };

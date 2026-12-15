@@ -1,0 +1,110 @@
+.harbour-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.harbour-cloud {
+  animation: harbour-drift 22s ease-in-out infinite alternate;
+}
+
+.harbour-cloud--west {
+  --wind-start: -55px;
+  --wind-end: 104px;
+  animation-delay: -6s;
+}
+
+.harbour-cloud--east {
+  --wind-start: -84px;
+  --wind-end: 38px;
+  animation-duration: 18s;
+  animation-delay: -9s;
+}
+
+.harbour-cloud--mist {
+  --wind-start: 17px;
+  --wind-end: 151px;
+  animation-duration: 29s;
+  animation-delay: -15s;
+  opacity: .74;
+}
+
+.harbour-flight {
+  animation: harbour-flight 24s linear infinite;
+  animation-delay: -5s;
+  opacity: .68;
+}
+
+.boat {
+  position: absolute;
+  z-index: 1;
+  width: 11%;
+  bottom: 8%;
+  left: 66%;
+  transform-origin: center bottom;
+  animation: harbour-sail 21s ease-in-out infinite alternate;
+  animation-delay: -6s;
+}
+
+.boat img {
+  position: relative;
+  width: 100%;
+  transform-origin: center bottom;
+  animation: harbour-bob 3.9s ease-in-out infinite alternate;
+}
+
+.boat .reflection {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  height: 27%;
+  opacity: .46;
+  transform-origin: center;
+  scale: 1 -1;
+  filter: blur(1px);
+  mask-image: repeating-linear-gradient(0deg, black 0 1px, transparent 2px 4px);
+}
+
+.boat-wake {
+  position: absolute;
+  left: 49%;
+  top: 98%;
+  width: 88%;
+  stroke: #fae7b6;
+  stroke-width: .9;
+  opacity: .65;
+  animation: harbour-wake 21s ease-in-out infinite alternate;
+  animation-delay: -6s;
+}
+
+.harbour[data-running="false"] :is(.harbour-cloud, .harbour-flight, .boat, .boat img, .boat-wake) {
+  animation-play-state: paused;
+}
+
+@keyframes harbour-drift {
+  from { transform: translate(var(--wind-start), 3px); }
+  to { transform: translate(var(--wind-end), -5px); }
+}
+
+@keyframes harbour-flight {
+  0% { transform: translate(-180px, 48px); opacity: 0; }
+  14%, 78% { opacity: .68; }
+  50% { transform: translate(50px, -14px); }
+  100% { transform: translate(400px, -82px); opacity: 0; }
+}
+
+@keyframes harbour-sail {
+  from { transform: translateX(76%); }
+  to { transform: translateX(-77%); }
+}
+
+@keyframes harbour-wake {
+  0%, 100% { opacity: .12; }
+  38%, 62% { opacity: .72; }
+}
+
+@keyframes harbour-bob {
+  from { transform: rotate(-2deg) translateY(1.4%); }
+  to { transform: rotate(2deg) translateY(-1.4%); }
+}

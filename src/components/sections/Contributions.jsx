@@ -26,16 +26,18 @@ const Contributions = () => {
         <h2>Leadership <em>&amp; Contributions</em></h2>
         <p>Organizing events and coordinating across teams.</p>
       </FadeIn>
-      {contributions.map(item => (
-        <article key={item.id} className="event">
-          <FadeIn className="date">{item.year}</FadeIn>
-          <FadeIn delay={0.05}>
-            <h3>{item.title}</h3>
-            <p className="organization">{item.organization}</p>
-          </FadeIn>
-          <FadeIn as="p" delay={0.1}>{item.description}</FadeIn>
-        </article>
-      ))}
+      <div className="event-timeline">
+        {contributions.map(item => (
+          <article key={item.id} className="event">
+            <FadeIn className="date">{item.year}</FadeIn>
+            <FadeIn delay={0.05}>
+              <h3>{item.title}</h3>
+              <p className="organization">{item.organization}</p>
+            </FadeIn>
+            <FadeIn as="p" delay={0.1}>{item.description}</FadeIn>
+          </article>
+        ))}
+      </div>
     </section>
   );
 };

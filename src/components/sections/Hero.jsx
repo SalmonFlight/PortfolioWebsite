@@ -1,27 +1,26 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import Harbour from '../common/Harbour';
 import useReducedMotion from '../common/useReducedMotion';
 
 export default function Hero() {
   const hero = useRef(null);
-  const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
   const visible = useInView(hero);
   const { scrollYProgress } = useScroll({
     target: hero,
     offset: ['start start', 'end start'],
   });
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '9%']);
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '19%']);
 
   return (
-    <section className="hero" ref={hero}>
-      <motion.div className="print" style={{ y: reduced || paused ? 0 : y }}>
-        <Harbour running={visible && !paused && !reduced} />
+    <section className="hero" ref={hero} data-visible={visible}>
+      <motion.div className="print" style={{ y: reduced ? 0 : y }}>
+        <Harbour running={visible && !reduced} />
       </motion.div>
       <div className="wrap intro">
         <p className="status">Open to opportunities</p>
-        <h1>Aaron<span aria-hidden="true" /></h1>
+        <h1><span className="hero-name">Aaron<i aria-hidden="true" /></span></h1>
         <p className="role">Full-stack dev · Python/Django · Tailwind</p>
         <div className="location">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
@@ -54,14 +53,6 @@ export default function Hero() {
           </a>
         </div>
       </div>
-      {!reduced && (
-        <button className="motion-toggle" onClick={() => setPaused(!paused)}
-          aria-label={paused ? 'Play skyline animation' : 'Pause skyline animation'}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d={paused ? 'M4 2 14 8 4 14Z' : 'M4 2h3v12H4zM9 2h3v12H9z'} />
-          </svg>
-        </button>
-      )}
     </section>
   );
 }
