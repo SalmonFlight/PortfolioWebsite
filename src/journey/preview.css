@@ -8,17 +8,6 @@
   background: #08132b;
   font: 13px/1.4 var(--font-mono);
 }
-.flight .poster, .flight .viewport {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 76% center;
-}
-.flight .poster { filter: brightness(.55); }
-.flight .viewport { opacity: 0; }
-.flight[data-state=ready] .viewport { opacity: 1; }
 .flight-title, .flight-controls {
   position: absolute;
   left: 0;
@@ -48,3 +37,4 @@
 .flight-controls button[aria-pressed=true] { color: #ffb44a; }
 .flight :focus-visible { outline-color: white; outline-offset: 1px; }
 @media(max-width:600px) { .flight-title output { font-size: 10px; } }
+.flight:not([data-state=ready]) .flight-controls { display: none; }

@@ -1,23 +1,12 @@
 import { useRef } from 'react';
-import { motion, useInView, useScroll, useTransform } from 'framer-motion';
-import Harbour from '../common/Harbour';
-import useReducedMotion from '../common/useReducedMotion';
+import { useInView } from 'framer-motion';
 
 export default function Hero() {
   const hero = useRef(null);
-  const reduced = useReducedMotion();
   const visible = useInView(hero);
-  const { scrollYProgress } = useScroll({
-    target: hero,
-    offset: ['start start', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '19%']);
 
   return (
-    <section className="hero" ref={hero} data-visible={visible}>
-      <motion.div className="print" style={{ y: reduced ? 0 : y }}>
-        <Harbour running={visible && !reduced} />
-      </motion.div>
+    <section id="arrival" className="hero" ref={hero} data-visible={visible}>
       <div className="wrap intro">
         <p className="status">Open to opportunities</p>
         <h1><span className="hero-name">Aaron<i aria-hidden="true" /></span></h1>

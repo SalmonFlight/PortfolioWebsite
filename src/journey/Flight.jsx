@@ -31,7 +31,10 @@ function World({ progress, meter, onStatus }) {
         city.ready = true
         queueMicrotask(() => onStatus('ready'))
       }
-      if (import.meta.env.DEV && meter.current) {
+      if (import.meta.env.DEV && gl.domElement.dataset.progress !== String(distance)) {
+        gl.domElement.dataset.progress = String(distance)
+      }
+      if (import.meta.env.DEV && meter?.current) {
         if (city.distance !== distance) {
           city.distance = distance
           city.seconds = 0

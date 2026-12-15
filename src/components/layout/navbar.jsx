@@ -29,7 +29,7 @@ export default function Navbar({ paused, onToggleMotion }) {
       } else {
         setSection(previous => entries.some(entry => entry.target.id === previous) ? '' : previous);
       }
-    }, { rootMargin: '-24% 0px -75% 0px' });
+    }, { rootMargin: '-48% 0px -51% 0px' });
 
     for (const [id] of links) {
       const target = document.getElementById(id);
@@ -50,7 +50,7 @@ export default function Navbar({ paused, onToggleMotion }) {
       if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
     }}>
       <div className="wrap bar">
-        <a href="/" className="brand"><img src="/favicon.svg" alt="" width="32" height="32" />Aaron</a>
+        <a href="#arrival" className="brand"><img src="/favicon.svg" alt="" width="32" height="32" />Aaron</a>
         <div className="nav-controls">
           {onToggleMotion && (
             <button className="motion-toggle" type="button" onClick={onToggleMotion}

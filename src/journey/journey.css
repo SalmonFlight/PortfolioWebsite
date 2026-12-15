@@ -1,0 +1,64 @@
+@import "@fontsource/noto-sans-hk/700.css";
+
+.site { isolation: isolate; }
+.site > .flight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #08132b;
+  pointer-events: none;
+}
+.flight .poster, .flight .viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 76% center;
+}
+.flight .poster { filter: brightness(.55); }
+.flight .viewport { opacity: 0; }
+.flight[data-state=ready] .viewport { opacity: 1; }
+
+/* Keep the existing portfolio legible over the camera study. */
+.site .hero {
+  background: linear-gradient(90deg, #faf6ed 0%, #faf6edf5 30%, transparent 64%);
+}
+.site .intro { min-height: calc(100svh - var(--bar)); }
+.site main > :is(#work, .biography, #contributions, #contact) {
+  margin-block-start: 28svh;
+}
+.site :is(#work, #contributions) {
+  background: #faf6edf7;
+  padding-inline: 4vw;
+}
+.site .biography { background: transparent; border: 0; }
+.site .biography .wrap {
+  margin-inline: 0;
+  padding-inline: var(--gutter);
+  background: #0c2e44ed;
+}
+.site #skills { margin-top: 28svh; padding-top: var(--chapter); }
+.site main section[id]:not(#arrival) { scroll-margin-top: 28svh; }
+.site #contact {
+  background: #8c2e20ed;
+  min-height: calc(72svh - var(--bar));
+}
+.site footer {
+  background: var(--color-paper);
+  margin-inline: 0;
+  padding-inline: var(--gutter);
+}
+@media (max-width: 1100px) {
+  .site .hero { background: linear-gradient(90deg, #faf6ed 0%, #faf6edf5 47%, transparent 85%); }
+}
+@media (max-width: 859px) {
+  .site .hero { background: none; }
+  .site .intro {
+    justify-content: start;
+    margin-inline: 0;
+    padding: 32px var(--gutter) 40svh;
+    background: linear-gradient(#faf6ed calc(100% - 40svh), transparent calc(100% - 28svh));
+  }
+  .site :is(#work, #contributions) { margin-inline: 0; padding-inline: var(--gutter); }
+}
