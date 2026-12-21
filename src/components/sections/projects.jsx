@@ -3,6 +3,7 @@ import { motion, useSpring } from 'framer-motion';
 import useReducedMotion from '../common/useReducedMotion';
 import FadeIn from '../common/FadeIn';
 import './projects.css';
+import { projects } from '../../projectCatalog';
 
 function projectNumber(index) {
   return `#${String(index + 1).padStart(2, '0')}`;
@@ -108,44 +109,7 @@ function Project({ project, index, open, onToggle, onPreview, onReset }) {
 const Projects = () => {
   const [open, setOpen] = useState([0]);
   const [previewed, setPreviewed] = useState(null);
-  const projects = [
-    {
-      id: 1,
-      title: "BillShare",
-      subtitle: "Django Web Application",
-      overview: "A Django application for splitting shared bills fairly. A host creates a room with a short join code, others request to join, and each member logs what they ordered. The app computes everyone's share including proportional tax and tip, and tracks who has paid. Features weighted item splits, guest members without accounts, and full mobile responsiveness.",
-      tech: ["Django", "Python", "Tailwind CSS", "SQLite", "JavaScript"],
-      outcomes: "Built from scratch with a per-object permission model, proportional cost allocation with exact rounding, and an account-less guest system with data claiming.",
-      liveLink: "#",
-      githubLink: "https://github.com/SalmonFlight/BillShare",
-      year: "2026",
-      icon: "🧾",
-    },
-    {
-      id: 2,
-      title: "Fitness Progress Tracker",
-      subtitle: "Django Web Application",
-      overview: "A production-ready Django application for gym-goers to log workouts with precision (sets, reps, weight), automatically track personal records (PRs), and monitor progress through an intuitive dashboard. Features workout drafting, dark/light theme toggle, and full mobile responsiveness.",
-      tech: ["Django", "Python", "Tailwind CSS", "SQLite", "JavaScript"],
-      outcomes: "Built from scratch with full user authentication, auto-detection of PRs, and a clean, responsive UI.",
-      liveLink: "#",
-      githubLink: "https://github.com/SalmonFlight/Fitness-Progress-Tracker",
-      year: "2026",
-      icon: "🏋️",
-    },
-    {
-      id: 3,
-      title: "Expense Tracker CLI",
-      subtitle: "Python CLI Application",
-      overview: "A command-line expense tracker built in Python. Users add expenses with amount, category, description, and date, then browse them paginated or filtered by category. Data persists to a JSON file between sessions.",
-      tech: ["Python", "JSON", "Standard Library"],
-      outcomes: "Built entirely with the standard library, no external dependencies. Covers file I/O, JSON serialization, input validation, and pagination.",
-      liveLink: "#",
-      githubLink: "https://github.com/SalmonFlight/CLIExpenseTracker",
-      year: "2026",
-      icon: "💰",
-    },
-  ];
+
 
   return (
     <section className="wrap chapter work-index" id="work">
