@@ -121,6 +121,15 @@ export function createLibrary(canvas, stopCount, onLost) {
         swatches[Math.floor(random() * swatches.length)]);
     }
     box(3, 0, landing - .115, bridgeZ + .29, 5.9, .029, .05);
+    if (i === stopCount) {
+      for (const edge of [-1, 1]) {
+        box(0, edge * 1.78, 1.23, 1.55, 1.02, 5.2, .76, '#674a34');
+        box(0, edge * 1.28, 1.23, 1.79, .14, 5.12, .24, '#b69971');
+      }
+      for (const edge of [-1, 1]) {
+        box(0, 0, 1.23 + edge * 2.28, 1.55, 3.85, .37, .69, '#78573d');
+      }
+    }
     if (i >= 0 && i < stopCount) {
       const side = i % 2 === 0 ? -1 : 1;
       box(0, side * 3.00, 1.05, 0, .24, 4.45, 5.34, '#bf9c77');
@@ -173,6 +182,8 @@ export function createLibrary(canvas, stopCount, onLost) {
   const eye = new Vector3();
   const corner = new Vector3();
   const target = new Vector3();
+  const gateEye = new Vector3();
+  const gateLook = new Vector3();
   const up = new Vector3();
   let viewportWidth = 1;
   let viewportHeight = 1;
@@ -193,13 +204,13 @@ export function createLibrary(canvas, stopCount, onLost) {
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     },
-    draw(position, displayIndex, aspect) {
+    draw(position, displayIndex, aspect, exit = 0) {
       const from = Math.floor(position);
       const to = from + 1;
       const blend = position - from;
       const index = Math.round(position);
       const side = index % 2 === 0 ? -1 : 1;
-      const hold = displayIndex >= 0
+      const hold = exit ? Math.max(0, 1 - exit / .31) : displayIndex >= 0
         ? Math.max(0, 1 - Math.abs(position - index) / .45) : 0;
       const reading = hold * hold * (3 - 2 * hold);
       world(eye, from, 0, .92, 4.9);
@@ -224,6 +235,16 @@ export function createLibrary(canvas, stopCount, onLost) {
         eye.lerp(corner, reading);
         look.lerp(target, reading);
       }
+      if (exit) {
+        const flight = Math.min(1, exit * 1.16);
+        const approach = flight * flight * (3 - 2 * flight);
+        world(gateEye, stopCount, 0, 1.23, 9.0 - approach * 9.2);
+        world(gateLook, stopCount, 0, 1.23, -3.5);
+        const blendToGate = Math.min(1, exit / .55);
+        const steer = blendToGate * blendToGate * (3 - 2 * blendToGate);
+        eye.lerp(gateEye, steer);
+        look.lerp(gateLook, steer);
+      }
       camera.position.copy(eye);
       world(up, from, 0, 1, 0).sub(bayPose(from).origin);
       world(corner, to, 0, 1, 0).sub(bayPose(to).origin);
@@ -232,6 +253,10 @@ export function createLibrary(canvas, stopCount, onLost) {
       if (reading) {
         world(corner, index, 0, 1, 0).sub(bayPose(index).origin);
         camera.up.lerp(corner, reading);
+      }
+      if (exit) {
+        world(corner, stopCount, 0, 1, 0).sub(bayPose(stopCount).origin);
+        camera.up.lerp(corner, Math.min(1, exit * 1.65));
       }
       camera.lookAt(look);
       camera.rotateZ(gap * (from % 2 === 0 ? .21 : -.26) * (1 - reading));
@@ -242,6 +267,17 @@ export function createLibrary(canvas, stopCount, onLost) {
       fill.position.copy(camera.position);
       renderer.render(scene, camera);
 
+      if (exit) {
+        world(target, stopCount, 0, 1.23, 1.93);
+        world(up, stopCount, 0, 0, 1).sub(bayPose(stopCount).origin);
+        if (corner.copy(camera.position).sub(target).dot(up) < .36) return 'none';
+        if (exit < .28) return 'polygon(50% 50%,50% 50%,50% 50%,50% 50%)';
+        const points = [[-1.25, 3.31], [1.25, 3.31], [1.25, -.86], [-1.25, -.86]];
+        return 'polygon(' + points.map(([x, y]) => {
+          world(corner, stopCount, x, y, 1.93).project(camera);
+          return ((corner.x * .5 + .5) * 100) + '% ' + ((.5 - corner.y * .5) * 100) + '%';
+        }).join(',') + ')';
+      }
       if (displayIndex !== index || reading < .58) return null;
       const half = planeWidth * .5;
       const top = planeHeight * .5 + 1.05;
@@ -251,6 +287,9 @@ export function createLibrary(canvas, stopCount, onLost) {
           world(corner, index, side * 2.86, y, z).project(camera);
           return [(corner.x * .5 + .5) * viewportWidth, (.5 - corner.y * .5) * viewportHeight];
         });
+    },
+    drawExit(progress, aspect) {
+      return this.draw(stopCount - 1 + Math.min(1, progress * 1.7), -1, aspect, progress);
     },
     dispose() {
       canvas.removeEventListener('webglcontextlost', lost);

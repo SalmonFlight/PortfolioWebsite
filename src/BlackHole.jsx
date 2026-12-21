@@ -10,6 +10,7 @@ export default function BlackHole({ paused }) {
     const context = element.getContext('2d');
     if (!context) return;
     const pass = createBlackHolePass();
+    const stage = element.closest('.descent-stage');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let lastFrame = 0;
     let frame;
@@ -98,7 +99,7 @@ export default function BlackHole({ paused }) {
     }
 
     function loop(now) {
-      if (!visible || paused || reduced.matches) return;
+      if (!visible || stage?.hasAttribute('data-inside') || paused || reduced.matches) return;
       if (now - lastFrame >= 33) {
         draw(now);
         lastFrame = now;
@@ -107,6 +108,7 @@ export default function BlackHole({ paused }) {
     }
     function sync() {
       cancelAnimationFrame(frame);
+      if (stage?.hasAttribute('data-inside')) return;
       draw(performance.now());
       if (visible && !paused && !reduced.matches) frame = requestAnimationFrame(loop);
     }
@@ -120,6 +122,8 @@ export default function BlackHole({ paused }) {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       sync();
     }
+    const visibility = new MutationObserver(sync);
+    if (stage) visibility.observe(stage, { attributes: true, attributeFilter: ['data-inside'] });
     const size = new ResizeObserver(resize);
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -132,6 +136,7 @@ export default function BlackHole({ paused }) {
     return () => {
       cancelAnimationFrame(frame);
       size.disconnect();
+      visibility.disconnect();
       pass?.dispose();
       intersection.disconnect();
       reduced.removeEventListener('change', sync);

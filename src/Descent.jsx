@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { clamp, ease } from './tesseract';
+import OceanWorld from './OceanWorld';
 
 function shelfTransform(corners, width, height) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
@@ -20,10 +21,11 @@ function shelfTransform(corners, width, height) {
   ].join(',') + ')';
 }
 
-export default function Descent({ children, paused, stops, renderStop }) {
+export default function Descent({ children, paused, directFlight, stops, renderStop }) {
   const section = useRef(null);
   const stage = useRef(null);
   const canvas = useRef(null);
+  const ocean = useRef(null);
 
   useEffect(() => {
     const root = section.current;
@@ -46,6 +48,7 @@ export default function Descent({ children, paused, stops, renderStop }) {
       view.style.setProperty('--crossing', 0);
       view.style.setProperty('--arrival', 0);
       view.removeAttribute('data-inside');
+      ocean.current.removeAttribute('data-gate');
     }
 
     function showPanel(index, transform) {
@@ -55,6 +58,7 @@ export default function Descent({ children, paused, stops, renderStop }) {
       activePanel = index;
       if (index < 0) return;
       panels[index].style.transform = transform;
+      panels[index].style.opacity = '';
       panels[index].setAttribute('data-facing', '');
     }
 
@@ -70,10 +74,26 @@ export default function Descent({ children, paused, stops, renderStop }) {
       view.style.setProperty('--crossing', crossing);
       view.style.setProperty('--arrival', arrival);
       view.toggleAttribute('data-inside', offset > enter);
+      const direct = directFlight.current;
+      const exit = markers.length
+        ? clamp((offset - markers.at(-1) - view.clientHeight * .56) / (view.clientHeight * 1.02)) : 0;
+      const world = ocean.current;
+      if (exit > 0) {
+        if (activePanel >= 0 && exit < .09) panels[activePanel].style.opacity = String(1 - ease(exit / .09));
+        else showPanel(-1);
+        world.toggleAttribute('data-gate', true);
+        const last = panels.at(-1);
+        const aspect = last.offsetWidth / Math.max(1, last.offsetHeight);
+        const opening = exit >= .84 ? 'none' : library.drawExit(exit, aspect);
+        world.style.clipPath = opening;
+        return;
+      }
+      world.removeAttribute('data-gate');
       if (!arrival || root.getBoundingClientRect().bottom < view.clientHeight * .7) {
         showPanel(-1);
         return;
       }
+
       let position;
       if (offset < markers[0]) {
         position = -1.3 * (1 - ease((offset - enter * .77) / (markers[0] - enter * .77)));
@@ -84,15 +104,20 @@ export default function Descent({ children, paused, stops, renderStop }) {
         } else {
           const distance = markers[next] - markers[next - 1];
           const fraction = clamp((offset - markers[next - 1]) / distance);
-          position = next - 1 + ease((fraction - .24) / .58);
+          position = next - 1 + (direct ? fraction : ease((fraction - .24) / .58));
         }
       }
       const index = Math.round(position);
       const panel = panels[index];
       const width = panel?.offsetWidth || 1;
       const height = panel?.offsetHeight || 1;
-      const corners = library.draw(position, index, width / height);
-      const transform = corners && panel ? shelfTransform(corners, width, height) : '';
+      const destination = direct ? chapters.indexOf(direct.destination) : index;
+      const nearStart = direct && Math.abs(window.scrollY - direct.start) < view.clientHeight * .4;
+      const nearTarget = direct && Math.abs(window.scrollY - direct.target) < view.clientHeight * .4;
+      const reading = !direct || nearStart || (nearTarget && destination === index);
+      const corners = library.draw(position, reading ? index : -1, width / height);
+      const transform = corners && panel && (!direct || nearStart || destination === index)
+        ? shelfTransform(corners, width, height) : '';
       showPanel(transform ? index : -1, transform);
     }
 
@@ -126,6 +151,7 @@ export default function Descent({ children, paused, stops, renderStop }) {
         view.style.setProperty('--crossing', 0);
         view.style.setProperty('--arrival', 0);
         view.removeAttribute('data-inside');
+      ocean.current.removeAttribute('data-gate');
       }
       resize();
     }
@@ -144,7 +170,7 @@ export default function Descent({ children, paused, stops, renderStop }) {
       reduced.removeEventListener('change', syncMotion);
       library?.dispose();
     };
-  }, [paused, stops.length]);
+  }, [paused, directFlight, stops.length]);
 
   return (
     <div id="arrival" tabIndex={-1} ref={section} className="descent library-flight" data-paused={paused}>
@@ -152,6 +178,7 @@ export default function Descent({ children, paused, stops, renderStop }) {
         {children}
         <div className="descent-dark" aria-hidden="true" />
         <div className="descent-lattice" aria-hidden="true"><canvas ref={canvas} /></div>
+        <div className="ocean-gate" ref={ocean}><OceanWorld paused={paused} /></div>
       </div>
       <div className="flight-route">
         {stops.map((stop, index) => (
@@ -164,6 +191,7 @@ export default function Descent({ children, paused, stops, renderStop }) {
             </div>
           </section>
         ))}
+        <div className="ocean-landing" aria-hidden="true" />
       </div>
     </div>
   );

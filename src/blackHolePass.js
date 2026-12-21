@@ -1,9 +1,4 @@
-const vertex = `#version 300 es
-void main() {
-  vec2 corner = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
-}
-`;
+import { createShaderPass } from './createShaderPass';
 
 const fragment = `#version 300 es
 precision highp float;
@@ -46,7 +41,8 @@ float gas(float radius, float angle, float speed) {
   vec2 spin = vec2(cos(phase), sin(phase));
   vec2 flow = spin * (3.6 + radius * 2.4) + vec2(radius * 19.0, radius * 4.8);
   float billows = turbulence(flow);
-  float threads = noise(spin * 12.0 + vec2(radius * 126.0, radius * 7.0));
+  float fine = noise(spin * 28.0 + vec2(radius * 218.0, radius * 3.0));
+  float threads = mix(noise(spin * 12.0 + vec2(radius * 126.0, radius * 7.0)), fine, .32);
   float knots = pow(.5 + .5 * cos(phase * 4.0 + radius * 5.4), 7.0);
   return (.21 + pow(billows, 2.2) * 2.0 + knots * .40) * (.58 + .42 * threads);
 }
@@ -84,7 +80,7 @@ void main() {
   lens *= gas(lensR, angle + lensR * 2.0, .34) * shadow;
   lens *= mix(.52, 1.35, smoothstep(-.45, .64, p.y)) * beam;
   color += vec3(1.0,.53,.25) * lens * .78;
-  color += vec3(1.0,.78,.52) * pow(lens, 2.5) * .66;
+  color += vec3(1.0,.84,.62) * pow(lens, 2.5) * .79;
   color += vec3(1.0,.41,.19) * exp(-abs(r - 1.0) * 116.0) * .49 * beam;
   color = 1.0 - exp(-color * 1.54);
   pixel = vec4(pow(color, vec3(.89)), 1.0);
@@ -92,56 +88,5 @@ void main() {
 `;
 
 export function createBlackHolePass() {
-  const canvas = document.createElement('canvas');
-  const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
-  if (!gl) return null;
-  function compile(type, source) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-    gl.deleteShader(shader);
-    return null;
-  }
-  const vert = compile(gl.VERTEX_SHADER, vertex);
-  const frag = compile(gl.FRAGMENT_SHADER, fragment);
-  if (!vert || !frag) {
-    if (vert) gl.deleteShader(vert);
-    if (frag) gl.deleteShader(frag);
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return null;
-  }
-  const program = gl.createProgram();
-  gl.attachShader(program, vert);
-  gl.attachShader(program, frag);
-  gl.linkProgram(program);
-  gl.deleteShader(vert);
-  gl.deleteShader(frag);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return null;
-  }
-  const resolution = gl.getUniformLocation(program, 'resolution');
-  const time = gl.getUniformLocation(program, 'time');
-  return {
-    canvas,
-    draw(width, height, seconds) {
-      if (gl.isContextLost() || width < 1 || height < 1) return false;
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-      gl.viewport(0, 0, width, height);
-      gl.useProgram(program);
-      gl.uniform2f(resolution, width, height);
-      gl.uniform1f(time, seconds);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      return true;
-    },
-    dispose() {
-      gl.deleteProgram(program);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    },
-  };
+  return createShaderPass(fragment);
 }

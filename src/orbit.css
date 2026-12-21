@@ -456,7 +456,7 @@
   background: #45251b10;
   color: #291910;
 }
-.library-flight[data-static="true"] .flight-plaque { transform: none !important; }
+.library-flight[data-static="true"] .flight-plaque { transform: none !important; opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) {
   .library-flight[data-static="false"] .flight-plaque {
     position: static;
@@ -522,3 +522,92 @@
   background: #a88561;
   color: var(--color-ink);
 }
+
+/* Shelf copy uses one reading column at every viewport width. */
+.flight-plaque :is(#about, #skills) > :first-child {
+  position: static;
+  inset: auto;
+}
+.flight-plaque #about .bio {
+  display: grid;
+  gap: .85rem;
+  max-width: 55ch;
+}
+.flight-plaque #about .bio p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+.flight-plaque #about .bio p:first-child { font-weight: 650; }
+.flight-plaque #skills .skill-row {
+  padding-block: .7rem;
+  border-top: 1px solid var(--color-rule);
+}
+.flight-plaque #skills .skill-row h3 {
+  margin-bottom: .4rem;
+  line-height: 1.4;
+}
+.flight-plaque #skills .skill-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .34rem .45rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.flight-plaque #skills .skill-row li {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ocean-world {
+  position: relative;
+  isolation: isolate;
+  height: 112svh;
+  min-height: 34rem;
+  background:
+    radial-gradient(ellipse at 70% 52%, #63787c 0%, #6d8082 14%, transparent 42%),
+    linear-gradient(#28373f, #869595 52%, #748a8d 54%, #354e57 72%, #15292e);
+}
+.ocean-world canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.ocean-world canvas[data-ready="true"] { opacity: 1; }
+.ocean-world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#090a0e 0%, transparent 22%, transparent 82%, #090a0e 100%);
+  pointer-events: none;
+}
+
+.ocean-gate {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ocean-gate[data-gate] { visibility: visible; }
+.ocean-gate .ocean-world { height: 100%; min-height: 0; }
+.ocean-gate .ocean-world::after {
+  background: radial-gradient(ellipse at center, transparent 60%, #10181b42);
+}
+.ocean-landing { height: 82svh; }
+.library-flight:is([data-static="true"], [data-paused="true"]) .ocean-gate {
+  position: absolute;
+  top: auto;
+  height: 100svh;
+  bottom: 0;
+  visibility: visible;
+  clip-path: none !important;
+}
+.library-flight:is([data-static="true"], [data-paused="true"]) .ocean-landing { height: 100svh; }
+.library-flight:is([data-static="true"], [data-paused="true"]) .descent-stage { position: static; }

@@ -16,32 +16,10 @@ const sections = [
   { id: 'skills', title: 'Skills', Content: Skills },
   { id: 'contributions', title: 'Leadership & Contributions', Content: Contributions },
   { id: 'contact', title: 'Contact', Content: Contact },
-  { id: 'relativity', title: 'Time dilation', Content: Relativity },
 ];
 
 const shelves = [...projects.map(project => ({ ...project, id: 'project-' + project.id })), ...sections];
 const destinations = [['work', 'Projects'], ...sections.map(({ id, title }) => [id, title])];
-
-function Relativity() {
-  const [planet, setPlanet] = useState('miller');
-  return (
-    <section id="relativity" className="wrap orbit-relativity" aria-labelledby="relativity-title">
-      <div>
-        <p className="orbit-kicker">Interstellar / Time dilation</p>
-        <h2 id="relativity-title">Two clocks, one hour.</h2>
-        <p>Compare one hour at two locations in the film’s scenario.</p>
-        <div className="orbit-toggle" role="group" aria-label="Location">
-          <button aria-pressed={planet === 'miller'} onClick={() => setPlanet('miller')}>Miller’s planet</button>
-          <button aria-pressed={planet === 'earth'} onClick={() => setPlanet('earth')}>Earth</button>
-        </div>
-      </div>
-      <dl className="orbit-clocks" aria-live="polite">
-        <div><dt>Local elapsed time</dt><dd>1 hour</dd></div>
-        <div><dt>Earth elapsed time</dt><dd>{planet === 'miller' ? '≈ 7 years' : '1 hour'}</dd></div>
-      </dl>
-    </section>
-  );
-}
 
 function ProjectLog({ project, index }) {
   return (
@@ -73,7 +51,7 @@ function renderStop(stop, index) {
 
 export default function App() {
   const [paused, setPaused] = useState(false);
-  const navigate = useFlightNavigation(paused);
+  const { navigate, directFlight } = useFlightNavigation(paused);
 
   useEffect(() => {
     const id = location.hash.slice(1);
@@ -95,7 +73,7 @@ export default function App() {
           aria-pressed={paused}>{paused ? 'Resume motion' : 'Pause motion'}</button>
       </header>
       <main>
-        <Descent paused={paused} stops={shelves} renderStop={renderStop}>
+        <Descent paused={paused} directFlight={directFlight} stops={shelves} renderStop={renderStop}>
         <section className="orbit-arrival">
           <div className="orbit-visual"><BlackHole paused={paused} /></div>
           <div className="wrap orbit-intro">
