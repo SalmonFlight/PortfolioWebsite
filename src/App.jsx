@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { projects } from './projectCatalog';
 import About from './components/sections/About';
+import Experience from './components/sections/Experience';
 import Skills from './components/sections/skills';
 import Contributions from './components/sections/Contributions';
 import Contact from './components/sections/contact';
@@ -15,18 +16,23 @@ const sections = [
   { id: 'about', title: 'About', Content: About },
   { id: 'skills', title: 'Skills', Content: Skills },
   { id: 'contributions', title: 'Leadership & Contributions', Content: Contributions },
-  { id: 'contact', title: 'Contact', Content: Contact },
+  { id: 'contact', title: 'Contact', shelfTitle: 'Contact me!', Content: Contact },
 ];
 
-const shelves = [...projects.map(project => ({ ...project, id: 'project-' + project.id })), ...sections];
-const destinations = [['work', 'Projects'], ...sections.map(({ id, title }) => [id, title])];
+const experience = { id: 'experience', title: 'Experience', Content: Experience };
+const shelves = [
+  experience,
+  ...projects.map((project, index) => ({ ...project, id: 'project-' + project.id, logNumber: index + 1 })),
+  ...sections,
+];
+const destinations = [['experience', 'Experience'], ['work', 'Projects'], ...sections.map(({ id, title }) => [id, title])];
 
-function ProjectLog({ project, index }) {
+function ProjectLog({ project }) {
   return (
     <article className="flight-project">
-      <p className="orbit-kicker">Mission log / 0{index + 1}</p>
+      <p className="orbit-kicker">Mission log / {String(project.logNumber).padStart(2, '0')}</p>
       <h2>{project.title}</h2>
-      {index === 0 && <p>Featured Work · Full-stack applications built from scratch, not tutorials.</p>}
+      {project.logNumber === 1 && <p>Featured Work · Full-stack applications built from scratch, not tutorials.</p>}
       <p className="flight-project-kind">{project.subtitle} · {project.year}</p>
       <div className="orbit-log-body">
         <h3>Overview</h3><p>{project.overview}</p>
@@ -44,9 +50,9 @@ function ProjectLog({ project, index }) {
   );
 }
 
-function renderStop(stop, index) {
+function renderStop(stop) {
   const Content = stop.Content;
-  return Content ? <Content /> : <ProjectLog project={stop} index={index} />;
+  return Content ? <Content /> : <ProjectLog project={stop} />;
 }
 
 export default function App() {

@@ -1,56 +1,48 @@
 import { useEffect, useRef, useState } from 'react';
-import { useInView } from 'framer-motion';
-import FadeIn from '../common/FadeIn';
+
+const email = 'B.AaronSantoso@gmail.com';
 
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
-  const section = useRef(null);
-  const visible = useInView(section);
+  const [status, setStatus] = useState('');
   const address = useRef(null);
-  const timer = useRef(null);
-  const email = 'B.AaronSantoso@gmail.com';
+  const reset = useRef(null);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => clearTimeout(reset.current), []);
 
-  async function handleCopy() {
+  async function copyEmail() {
+    clearTimeout(reset.current);
     try {
       await navigator.clipboard.writeText(email);
+      setStatus('Copied!');
     } catch {
       const selection = window.getSelection();
-      selection.selectAllChildren(address.current);
-      if (!document.execCommand('copy')) return;
-      selection.removeAllRanges();
+      if (selection && address.current) {
+        const range = document.createRange();
+        range.selectNodeContents(address.current);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        setStatus('Email selected. Use your device’s copy command.');
+      } else {
+        setStatus('Select the email address to copy it.');
+      }
     }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 2000);
+    reset.current = window.setTimeout(() => setStatus(''), 2800);
   }
 
   return (
-    <section className="chapter motion-scene" id="contact" ref={section} data-visible={visible}>
-      <div className="contact-current" aria-hidden="true" />
-      <div className="wrap contact-content">
-        <FadeIn as="h2">Let's work <em>together</em></FadeIn>
-        <div className="contact-details">
-          <p>I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.</p>
-          <div>
-            <p className="label">Email me directly:</p>
-            <div className="email">
-              <span ref={address}>{email}</span>
-              <button onClick={handleCopy} aria-live="polite" data-copied={copied}>
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-          </div>
-          <div>
-            <p className="label">Or connect with me:</p>
-            <div className="socials">
-              <a href="https://github.com/SalmonFlight" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://www.linkedin.com/in/brayden-aaron-santoso/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            </div>
-          </div>
-        </div>
+    <section className="wrap chapter" id="contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Contact me!</h2>
+      <div className="contact-email-line">
+        <span ref={address}>{email}</span>
+        <button type="button" onClick={copyEmail} aria-label="Copy email address">Copy</button>
       </div>
+      <span className={status ? 'contact-copy-status' : 'orbit-sr-only'} role="status">{status}</span>
+      <ul className="contact-links">
+        <li><a href="https://www.linkedin.com/in/brayden-aaron-santoso/"
+          target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+        <li><a href="https://github.com/SalmonFlight"
+          target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
     </section>
   );
 }

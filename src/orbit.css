@@ -524,7 +524,8 @@
 }
 
 /* Shelf copy uses one reading column at every viewport width. */
-.flight-plaque :is(#about, #skills) > :first-child {
+.flight-plaque #about .profile > h2,
+.flight-plaque #skills.profile > :first-child {
   position: static;
   inset: auto;
 }
@@ -686,3 +687,60 @@
   .orbit-nav a:focus-visible { outline-offset: -2px; }
   .orbit-intro h1 { font-size: clamp(5.25rem, 18vw, 8rem); }
 }
+
+.flight-plaque #contact h2 {
+  font-size: clamp(2.3rem, 5vw, 4.1rem);
+  margin-bottom: 1rem;
+}
+.flight-plaque #contact .contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+.flight-plaque #contact .contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: .25em;
+}
+.flight-plaque #contact .contact-links a:hover {
+  text-decoration-color: currentColor;
+}
+.flight-plaque #contact :focus-visible { outline-color: currentColor; }
+
+.flight-experience h3 {
+  font-size: clamp(1.15rem, 2vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.flight-experience .experience-company { margin-top: .25rem; }
+.flight-experience ul {
+  display: grid;
+  gap: .65rem;
+  list-style: disc;
+  padding-inline-start: 1.35rem;
+  margin-top: 1rem;
+}
+.flight-experience li::marker { color: var(--orbit-accent); }
+.flight-plaque #contact .contact-email-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+}
+.contact-email-line > span {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.contact-email-line button {
+  min-height: 2.5rem;
+  padding: .25rem .65rem;
+  border: 1px solid var(--color-rule);
+  color: inherit;
+  font-weight: 650;
+}
+.contact-email-line button:hover { background: #694b2526; }
+.contact-copy-status { display: block; font-size: .82rem; }

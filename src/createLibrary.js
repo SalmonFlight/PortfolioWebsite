@@ -64,7 +64,7 @@ function makeShelfSheet({ title, label, body }) {
   ctx.strokeRect(13, 13, 486, 486);
   ctx.fillStyle = '#30241b';
   ctx.font = '15px monospace';
-  ctx.fillText(label, 37, 62);
+  if (label) ctx.fillText(label, 37, 62);
   ctx.font = '48px Georgia, serif';
 
   function writeLines(text, start, lineHeight) {
@@ -85,12 +85,12 @@ function makeShelfSheet({ title, label, body }) {
     return y;
   }
 
-  const titleBottom = writeLines(title, 121, 49);
+  const titleBottom = writeLines(title, label ? 121 : 100, 49);
   ctx.fillStyle = '#7b6146';
-  ctx.fillRect(37, titleBottom + 22, 435, 1);
+  if (body) ctx.fillRect(37, titleBottom + 22, 435, 1);
   ctx.fillStyle = '#30241b';
   ctx.font = '21px Georgia, serif';
-  writeLines(body, titleBottom + 60, 31);
+  if (body) writeLines(body, titleBottom + 60, 31);
   const map = new CanvasTexture(page);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 4;

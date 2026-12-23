@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { clamp, ease } from './tesseract';
 import OceanWorld from './OceanWorld';
 
+const shelfAnchor = stop => stop.logNumber === 1 ? 'work' : stop.id + '-stop';
+
 function shelfTransform(corners, width, height) {
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
   const dx1 = x1 - x2;
@@ -34,8 +36,8 @@ export default function Descent({ children, paused, directFlight, stops, renderS
     const chapters = Array.from(root.querySelectorAll('.flight-chapter'));
     const panels = chapters.map(chapter => chapter.querySelector('.flight-plaque'));
     const sheets = stops.map((stop, index) => ({
-      title: stop.title,
-      label: stop.overview ? 'MISSION LOG / ' + String(index + 1).padStart(2, '0') : 'CREW ARCHIVE',
+      title: stop.shelfTitle ?? stop.title,
+      label: stop.overview ? 'MISSION LOG / ' + String(stop.logNumber).padStart(2, '0') : stop.id === 'contact' ? '' : 'CREW ARCHIVE',
       body: stop.overview ?? panels[index].querySelector('p')?.textContent ?? '',
     }));
     let activePanel = -1;
@@ -217,10 +219,10 @@ export default function Descent({ children, paused, directFlight, stops, renderS
       </div>
       <div className="flight-route">
         {stops.map((stop, index) => (
-          <section key={stop.id} id={index === 0 ? 'work' : stop.id + '-stop'} className="flight-chapter" tabIndex={-1} data-stop={stop.id}>
+          <section key={stop.id} id={shelfAnchor(stop)} className="flight-chapter" tabIndex={-1} data-stop={stop.id}>
             <div className="flight-plaque" tabIndex={0}>
               {renderStop(stop, index)}
-              {stops[index + 1] && <a className="flight-next" href={'#' + stops[index + 1].id + '-stop'}>
+              {stops[index + 1] && <a className="flight-next" href={'#' + shelfAnchor(stops[index + 1])}>
                 Next shelf <span aria-hidden="true">→</span>
               </a>}
             </div>
