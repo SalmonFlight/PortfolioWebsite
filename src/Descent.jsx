@@ -33,6 +33,11 @@ export default function Descent({ children, paused, directFlight, stops, renderS
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const chapters = Array.from(root.querySelectorAll('.flight-chapter'));
     const panels = chapters.map(chapter => chapter.querySelector('.flight-plaque'));
+    const sheets = stops.map((stop, index) => ({
+      title: stop.title,
+      label: stop.overview ? 'MISSION LOG / ' + String(index + 1).padStart(2, '0') : 'CREW ARCHIVE',
+      body: stop.overview ?? panels[index].querySelector('p')?.textContent ?? '',
+    }));
     let activePanel = -1;
     let library;
     let failed = false;
@@ -45,20 +50,21 @@ export default function Descent({ children, paused, directFlight, stops, renderS
       failed = true;
       root.dataset.static = 'true';
       view.style.setProperty('--approach', 0);
+      view.dataset.plunge = '0';
       view.style.setProperty('--crossing', 0);
       view.style.setProperty('--arrival', 0);
       view.removeAttribute('data-inside');
       ocean.current.removeAttribute('data-gate');
     }
 
-    function showPanel(index, transform) {
+    function showPanel(index, transform, opacity = 1) {
       if (activePanel !== index && activePanel >= 0) {
         panels[activePanel].removeAttribute('data-facing');
       }
       activePanel = index;
       if (index < 0) return;
       panels[index].style.transform = transform;
-      panels[index].style.opacity = '';
+      panels[index].style.opacity = String(opacity);
       panels[index].setAttribute('data-facing', '');
     }
 
@@ -67,9 +73,12 @@ export default function Descent({ children, paused, directFlight, stops, renderS
       if (!library || reduced.matches || root.dataset.static === 'true') return;
       const offset = -root.getBoundingClientRect().top;
       const enter = view.clientHeight * 1.38;
-      const approach = ease(offset / (enter * .79));
-      const crossing = ease((offset - enter * .49) / (enter * .28));
-      const arrival = ease((offset - enter * .77) / (enter * .23));
+      const progress = clamp(offset / enter);
+      const pull = ease((progress - .06) / .51);
+      const approach = progress ** 2.35;
+      view.dataset.plunge = (pull * (1 - ease((progress - .75) / .23))).toFixed(3);
+      const crossing = ease((progress - .60) / .24);
+      const arrival = ease((progress - .81) / .19);
       view.style.setProperty('--approach', approach);
       view.style.setProperty('--crossing', crossing);
       view.style.setProperty('--arrival', arrival);
@@ -94,31 +103,54 @@ export default function Descent({ children, paused, directFlight, stops, renderS
         return;
       }
 
-      let position;
-      if (offset < markers[0]) {
-        position = -1.3 * (1 - ease((offset - enter * .77) / (markers[0] - enter * .77)));
-      } else {
-        const next = markers.findIndex(marker => marker > offset);
-        if (next < 0) {
-          position = markers.length - 1;
-        } else {
-          const distance = markers[next] - markers[next - 1];
-          const fraction = clamp((offset - markers[next - 1]) / distance);
-          position = next - 1 + (direct ? fraction : ease((fraction - .24) / .58));
+      function routePosition(at, flyThrough) {
+        if (at < markers[0]) {
+          return -1.3 * (1 - ease((at - enter * .77) / (markers[0] - enter * .77)));
         }
+        const next = markers.findIndex(marker => marker > at);
+        if (next < 0) return markers.length - 1;
+        const fraction = clamp((at - markers[next - 1]) / (markers[next] - markers[next - 1]));
+        return next - 1 + (flyThrough ? fraction : ease((fraction - .24) / .58));
       }
+
+      let position = routePosition(offset, Boolean(direct));
+      let departureWeight = 0;
+      let arrivalWeight = 0;
+      let destination = -1;
+      let departure = -1;
+      if (direct) {
+        const rootTop = window.scrollY - offset;
+        const from = direct.start - rootTop;
+        const to = direct.target - rootTop;
+        const startPosition = routePosition(from, false);
+        const finishPosition = routePosition(to, false);
+        const startDelta = startPosition - routePosition(from, true);
+        const finishDelta = finishPosition - routePosition(to, true);
+        const traveled = Math.abs(offset - from);
+        const remaining = Math.abs(to - offset);
+        const handoff = Math.min(view.clientHeight * .82, Math.abs(to - from) * .5);
+        const depart = 1 - ease(traveled / Math.max(1, handoff));
+        const arrive = 1 - ease(remaining / Math.max(1, handoff));
+        position += startDelta * depart + finishDelta * arrive;
+        departure = Math.round(startPosition);
+        destination = chapters.indexOf(direct.destination);
+        departureWeight = depart * ease(1 - Math.abs(startPosition - departure) / .45);
+        arrivalWeight = arrive;
+      }
+
       const index = Math.round(position);
       const panel = panels[index];
       const width = panel?.offsetWidth || 1;
       const height = panel?.offsetHeight || 1;
-      const destination = direct ? chapters.indexOf(direct.destination) : index;
-      const nearStart = direct && Math.abs(window.scrollY - direct.start) < view.clientHeight * .4;
-      const nearTarget = direct && Math.abs(window.scrollY - direct.target) < view.clientHeight * .4;
-      const reading = !direct || nearStart || (nearTarget && destination === index);
-      const corners = library.draw(position, reading ? index : -1, width / height);
-      const transform = corners && panel && (!direct || nearStart || destination === index)
-        ? shelfTransform(corners, width, height) : '';
-      showPanel(transform ? index : -1, transform);
+      const proximity = ease(1 - Math.abs(position - index) / .45);
+      const steering = direct
+        ? Math.max(index === departure ? departureWeight : 0, index === destination ? arrivalWeight : 0)
+        : 1;
+      const reading = proximity * steering;
+      const corners = library.draw(position, index, width / height, 0, reading);
+      const opacity = ease((reading - .36) / .58);
+      const transform = corners && panel && opacity > 0 ? shelfTransform(corners, width, height) : '';
+      showPanel(transform ? index : -1, transform, opacity);
     }
 
     function schedule() {
@@ -130,6 +162,7 @@ export default function Descent({ children, paused, directFlight, stops, renderS
       markers = chapters.map(chapter => chapter.getBoundingClientRect().top - start
         - view.clientHeight * .16);
       library?.resize(view.clientWidth, view.clientHeight);
+      library?.sizeSheets(panels.map(panel => panel.offsetWidth / Math.max(1, panel.offsetHeight)));
       schedule();
     }
 
@@ -139,7 +172,7 @@ export default function Descent({ children, paused, directFlight, stops, renderS
         import('./createLibrary').then(({ createLibrary }) => {
           if (disposed) return;
           loading = false;
-          if (!reduced.matches) library = createLibrary(canvas.current, stops.length, disableVisual);
+          if (!reduced.matches) library = createLibrary(canvas.current, sheets, disableVisual);
           syncMotion();
         }).catch(() => {
           if (!disposed) disableVisual();
@@ -148,6 +181,7 @@ export default function Descent({ children, paused, directFlight, stops, renderS
       root.dataset.static = String(failed || paused || reduced.matches);
       if (root.dataset.static === 'true') {
         view.style.setProperty('--approach', 0);
+        view.dataset.plunge = '0';
         view.style.setProperty('--crossing', 0);
         view.style.setProperty('--arrival', 0);
         view.removeAttribute('data-inside');
@@ -159,6 +193,7 @@ export default function Descent({ children, paused, directFlight, stops, renderS
     const observer = new ResizeObserver(resize);
     observer.observe(root);
     observer.observe(view);
+    panels.forEach(panel => observer.observe(panel));
     window.addEventListener('scroll', schedule, { passive: true });
     reduced.addEventListener('change', syncMotion);
     syncMotion();
@@ -170,7 +205,7 @@ export default function Descent({ children, paused, directFlight, stops, renderS
       reduced.removeEventListener('change', syncMotion);
       library?.dispose();
     };
-  }, [paused, directFlight, stops.length]);
+  }, [paused, directFlight, stops]);
 
   return (
     <div id="arrival" tabIndex={-1} ref={section} className="descent library-flight" data-paused={paused}>

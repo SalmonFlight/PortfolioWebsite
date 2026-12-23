@@ -24,11 +24,16 @@ float fbm(vec2 p) {
   return .54 * noise(p) + .26 * noise(p * 2.03) + .13 * noise(p * 4.11) + .07 * noise(p * 8.5);
 }
 
-float swell(vec2 p) {
-  return sin(p.y * 1.28 + p.x * .41 - time * .58) * .28 +
-    sin(p.y * .77 - p.x * 1.47 - time * .40) * .15 +
-    sin(p.y * 4.04 + p.x * 2.80 - time * 1.25) * .058 +
-    (fbm(p * 1.8 + vec2(time * .04, -time * .18)) - .5) * .23;
+vec3 waveSlope(vec2 p, vec2 frequency, float speed, float amplitude) {
+  float phase = dot(p, frequency) - time * speed;
+  return amplitude * vec3(sin(phase), frequency * cos(phase));
+}
+
+vec3 swell(vec2 p, float detail) {
+  return waveSlope(p, vec2(.41, 1.28), .58, .24) +
+    waveSlope(p, vec2(-1.47, .77), .40, .12) +
+    waveSlope(p, vec2(2.80, 4.04), 1.25, .043 * detail) +
+    waveSlope(p, vec2(-4.1, 7.2), 2.1, .009 * detail);
 }
 
 void main() {
@@ -43,40 +48,40 @@ void main() {
 
   // A broad moving front reads as a ridge at a distance, with spray spilling over the crest.
   float front = p.x - .37 + time * .008;
-  float ridge = .145 + .205 * exp(-pow(front * .89, 2.0))
+  float ridge = .119 + .213 * exp(-pow(front * .74, 2.0))
     + .037 * fbm(vec2(p.x * 4.5 - time * .06, 3.3));
   float edge = p.y - ridge;
   float face = smoothstep(-.012, .026, p.y) * (1.0 - smoothstep(-.004, .009, edge));
   float depth = smoothstep(0.0, ridge, p.y);
-  float bands = fbm(vec2(p.x * 42.0 - depth * 3.5, depth * 2.8 + time * .19));
+  float bands = fbm(vec2(p.x * 23.0 - depth * 6.5, depth * 6.8 + time * .14));
   float faceLight = smoothstep(.26, .91, bands);
   vec3 wave = mix(vec3(.36,.44,.45), vec3(.084,.15,.19), depth);
   wave += vec3(.17,.22,.22) * faceLight * (.37 + depth * .63);
   wave += vec3(.10,.13,.14) * exp(-abs(edge + .049) * 24.0);
-  color = mix(color, wave, face * .97);
+  color = mix(color, wave, face * (.61 + depth * .31));
 
   float foam = fbm(vec2(p.x * 28.0 - time * .063, edge * 94.0 + time * .31));
   float crest = exp(-abs(edge + .007) * 49.0) * smoothstep(.23,.71,foam);
   float spray = exp(-max(0.0, edge) * 28.0) *
     smoothstep(-.032, .004, edge) * smoothstep(.41,.78,foam);
-  color = mix(color, vec3(.69,.76,.74), clamp(crest * .85 + spray * .61, 0.0, .86));
+  color = mix(color, vec3(.69,.76,.74), clamp(crest * .59 + spray * .39, 0.0, .68));
 
   if (p.y < 0.0) {
     float distance = .96 / max(.012, -p.y);
     vec2 plane = vec2(p.x, 1.0) * distance;
-    float height = swell(plane);
-    vec2 slope = vec2(swell(plane + vec2(.07, 0)), swell(plane + vec2(0, .07))) - height;
-    vec3 normal = normalize(vec3(-slope.x * 8.5, 1.0, -slope.y * 8.5));
+    float detail = 1.0 - smoothstep(11.0, 29.0, distance);
+    vec3 surface = swell(plane, detail);
+    vec3 normal = normalize(vec3(-surface.y, 1.0, -surface.z));
     vec3 view = normalize(vec3(-p.x, -p.y, -1.0));
     vec3 reflected = reflect(-view, normal);
-    float fresnel = pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 3.2);
-    vec3 water = mix(vec3(.034,.080,.102), vec3(.34,.45,.48), fresnel);
+    float fresnel = .02 + .98 * pow(1.0 - clamp(dot(normal, view), 0.0, 1.0), 5.0);
+    vec3 water = mix(vec3(.052,.103,.121), vec3(.35,.44,.47), fresnel);
     float reflectedCloud = fbm(vec2(reflected.x * 2.3 + plane.x * .045, reflected.y * 6.0));
     water *= .74 + reflectedCloud * .57;
     float silver = pow(max(0.0, dot(reflected, normalize(vec3(-.46,.19,-.86)))), 23.0);
     water += silver * vec3(.60,.55,.43);
     float ripple = noise(plane * vec2(9.0, 15.0) + time * vec2(.03, -.23));
-    water += smoothstep(.69,.96,ripple) * max(0.0, height) * .17;
+    water += smoothstep(.69,.96,ripple) * max(0.0, surface.x) * detail * .13;
     float horizonFog = smoothstep(7.0, 48.0, distance);
     color = mix(water, mix(haze, vec3(.35,.44,.47), .55), horizonFog * .91);
   }

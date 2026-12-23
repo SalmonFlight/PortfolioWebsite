@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, AmbientLight, BoxGeometry, BufferGeometry, CanvasTexture, Color, FogExp2,
-  Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, PerspectiveCamera, PointLight, Points, Euler, PointsMaterial,
+  ACESFilmicToneMapping, BoxGeometry, BufferGeometry, CanvasTexture, Color, FogExp2, HemisphereLight,
+  Float32BufferAttribute, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Points, Euler, PointsMaterial,
   Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 
@@ -13,11 +13,14 @@ function grainTexture() {
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
       const index = (y * canvas.width + x) * 4;
-      const grain = Math.sin(x * 1.57 + .8 * Math.sin(y * .028 + x * .13)) * 15;
-      const pores = ((Math.imul(x + 17, 457) ^ Math.imul(y + 59, 829)) & 31) - 15;
-      pixels.data[index] = 169 + grain + pores;
-      pixels.data[index + 1] = 125 + grain + pores;
-      pixels.data[index + 2] = 90 + grain + pores;
+      const bend = Math.sin(y * .023 + x * .026) * 4.2;
+      const fibres = Math.sin(x * .52 + bend) * 6.3 + Math.sin(x * 1.72 + bend * 1.63) * 2.7;
+      const broad = Math.sin((x + bend) * .105 + .6 * Math.sin(y * .016)) * 14;
+      const pores = ((Math.imul(x + 17, 457) ^ Math.imul(y + 59, 829)) & 31) * .31 - 4.8;
+      const tone = fibres + broad + pores;
+      pixels.data[index] = 164 + tone;
+      pixels.data[index + 1] = 130 + tone;
+      pixels.data[index + 2] = 101 + tone;
       pixels.data[index + 3] = 255;
     }
   }
@@ -44,31 +47,82 @@ function bayPose(index) {
   return poses.get(index);
 }
 
-export function createLibrary(canvas, stopCount, onLost) {
+function makeShelfSheet({ title, label, body }) {
+  const page = document.createElement('canvas');
+  page.width = 512;
+  page.height = 512;
+  const ctx = page.getContext('2d');
+  const paper = ctx.createLinearGradient(0, 0, 512, 512);
+  paper.addColorStop(0, '#c7a77d');
+  paper.addColorStop(.52, '#dcc096');
+  paper.addColorStop(1, '#b8966f');
+  ctx.fillStyle = '#73513c';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = paper;
+  ctx.fillRect(8, 8, 496, 496);
+  ctx.strokeStyle = '#99805e';
+  ctx.strokeRect(13, 13, 486, 486);
+  ctx.fillStyle = '#30241b';
+  ctx.font = '15px monospace';
+  ctx.fillText(label, 37, 62);
+  ctx.font = '48px Georgia, serif';
+
+  function writeLines(text, start, lineHeight) {
+    let line = '';
+    let y = start;
+    for (const word of text.split(/\s+/)) {
+      const next = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(next).width > 434) {
+        ctx.fillText(line, 37, y);
+        line = word;
+        y += lineHeight;
+        if (y > 470) return y;
+      } else {
+        line = next;
+      }
+    }
+    ctx.fillText(line, 37, y);
+    return y;
+  }
+
+  const titleBottom = writeLines(title, 121, 49);
+  ctx.fillStyle = '#7b6146';
+  ctx.fillRect(37, titleBottom + 22, 435, 1);
+  ctx.fillStyle = '#30241b';
+  ctx.font = '21px Georgia, serif';
+  writeLines(body, titleBottom + 60, 31);
+  const map = new CanvasTexture(page);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
+export function createLibrary(canvas, sheets, onLost) {
+  const stopCount = sheets.length;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.36;
+  renderer.toneMappingExposure = 1.24;
   const scene = new Scene();
   scene.background = new Color('#0d090a');
-  scene.fog = new FogExp2('#160f0d', .041);
+  scene.fog = new FogExp2('#211a18', .046);
   const camera = new PerspectiveCamera(59, 1, .09, 140);
   const wood = grainTexture();
   const geometry = new BoxGeometry();
-  const cabinet = new MeshStandardMaterial({ color: '#e0d4c4', map: wood, roughness: .78 });
-  const covers = new MeshStandardMaterial({ roughness: .7 });
+  const cabinet = new MeshStandardMaterial({ color: '#e0d4c4', map: wood, bumpMap: wood, bumpScale: .012, roughness: .72 });
+  const covers = new MeshStandardMaterial({ roughness: .86 });
   const foil = new MeshStandardMaterial({ color: '#c5a66e', metalness: .5, roughness: .48 });
   const emissive = new MeshStandardMaterial({ color: '#f3bf82', emissive: '#ffc78c', emissiveIntensity: 1.45 });
   const groups = [[], [], [], []];
-  const swatches = ['#62322a', '#373c39', '#766043', '#47382c', '#4c3940', '#29453d', '#812d22', '#41382d'];
+  const swatches = ['#594038', '#343e3d', '#7a664e', '#463a30', '#4d444d', '#344744', '#693c31', '#443d35'];
   let seed = 782;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
   let bay = 0;
-  function box(group, x, y, z, w, h, d, color) {
-    groups[group].push({ x, y, z, w, h, d, color, bay });
+  function box(group, x, y, z, w, h, d, color, lean = 0) {
+    groups[group].push({ x, y, z, w, h, d, color, bay, lean });
   }
 
   for (let i = -4; i < stopCount + 7; i++) {
@@ -97,9 +151,12 @@ export function createLibrary(canvas, stopCount, onLost) {
               const depth = .30 + random() * .34;
               const x = side * (3.55 + random() * .14);
               const color = swatches[Math.floor(random() * swatches.length)];
-              box(1, x, y + .073 + height * .5, z + width * .5, depth, height, width, color);
-              box(2, x - side * (depth * .5 + .006), y + height * .78, z + width * .5,
-                .012, .021, width * .81);
+              const lean = random() > .88 ? (random() - .5) * .14 : 0;
+              box(1, x, y + .073 + height * .5, z + width * .5, depth, height, width, color, lean);
+              if (Math.abs(lean) < .01 && (row + level + i) % 3 !== 1) {
+                box(2, x - side * (depth * .5 + .006), y + height * .78, z + width * .5,
+                  .012, .018, width * .81);
+              }
               z += width + .012 + (random() > .9 ? .15 : 0);
             }
           }
@@ -145,19 +202,30 @@ export function createLibrary(canvas, stopCount, onLost) {
 
   const stamp = new Object3D();
   const tint = new Color();
-  const meshes = groups.map((items, index) => {
-    const mesh = new InstancedMesh(geometry, [cabinet, covers, foil, emissive][index], items.length);
-    items.forEach(({ x, y, z, w, h, d, color, bay: room }, i) => {
-      const pose = bayPose(room);
-      stamp.position.set(x, y, z).applyEuler(pose.rotation).add(pose.origin);
-      stamp.rotation.copy(pose.rotation);
-      stamp.scale.set(w, h, d);
-      stamp.updateMatrix();
-      mesh.setMatrixAt(i, stamp.matrix);
-      if (color) mesh.setColorAt(i, tint.set(color));
+  const materials = [cabinet, covers, foil, emissive];
+  const meshes = groups.flatMap((items, index) => {
+    const blocks = new Map();
+    for (const item of items) {
+      const key = Math.floor(item.bay / 3);
+      if (!blocks.has(key)) blocks.set(key, []);
+      blocks.get(key).push(item);
+    }
+    return Array.from(blocks.values(), block => {
+      const mesh = new InstancedMesh(geometry, materials[index], block.length);
+      block.forEach(({ x, y, z, w, h, d, color, bay: room, lean }, i) => {
+        const pose = bayPose(room);
+        stamp.position.set(x, y, z).applyEuler(pose.rotation).add(pose.origin);
+        stamp.rotation.copy(pose.rotation);
+        stamp.rotateX(lean);
+        stamp.scale.set(w, h, d);
+        stamp.updateMatrix();
+        mesh.setMatrixAt(i, stamp.matrix);
+        if (color) mesh.setColorAt(i, tint.set(color));
+      });
+      mesh.computeBoundingSphere();
+      scene.add(mesh);
+      return mesh;
     });
-    scene.add(mesh);
-    return mesh;
   });
   const motes = [];
   for (let i = 0; i < 700; i++) {
@@ -170,13 +238,13 @@ export function createLibrary(canvas, stopCount, onLost) {
     color: '#e6c7a2', opacity: .31, transparent: true, size: .027, depthWrite: false,
   });
   scene.add(new Points(dustGeometry, dustMaterial));
-  scene.add(new AmbientLight('#bcc3ce', .72));
+  scene.add(new HemisphereLight('#c1c4ca', '#544031', .92));
   const lamps = Array.from({ length: 5 }, (_, i) => {
-    const lamp = new PointLight(i % 2 ? '#ffd9aa' : '#eec092', 44, 20, 2);
+    const lamp = new PointLight(i % 2 ? '#ffdfb8' : '#f5c696', 38, 20, 2);
     scene.add(lamp);
     return lamp;
   });
-  const fill = new PointLight('#ffd6a8', 12, 12, 2);
+  const fill = new PointLight('#ead7bf', 8, 12, 2);
   scene.add(fill);
   const look = new Vector3();
   const eye = new Vector3();
@@ -192,6 +260,22 @@ export function createLibrary(canvas, stopCount, onLost) {
     const pose = bayPose(index);
     return out.set(x, y, z).applyEuler(pose.rotation).add(pose.origin);
   }
+  const sheetGeometry = new PlaneGeometry(1, 1);
+  const pages = sheets.map((sheet, index) => {
+    const map = makeShelfSheet(sheet);
+    const material = new MeshStandardMaterial({
+      map, roughness: .93, emissive: '#564534', emissiveIntensity: .30,
+    });
+    const mesh = new Mesh(sheetGeometry, material);
+    const side = index % 2 === 0 ? -1 : 1;
+    world(mesh.position, index, side * 2.86, 1.05, 0);
+    mesh.rotation.copy(bayPose(index).rotation);
+    mesh.rotateY(-side * Math.PI / 2);
+    mesh.scale.set(4.96, 4.12, 1);
+    scene.add(mesh);
+    return mesh;
+  });
+
   const lost = event => { event.preventDefault(); onLost(); };
   canvas.addEventListener('webglcontextlost', lost);
 
@@ -204,7 +288,12 @@ export function createLibrary(canvas, stopCount, onLost) {
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     },
-    draw(position, displayIndex, aspect, exit = 0) {
+    sizeSheets(aspects) {
+      pages.forEach((page, index) => {
+        page.scale.y = Math.min(4.12, 4.96 / Math.max(.2, aspects[index]));
+      });
+    },
+    draw(position, displayIndex, aspect, exit = 0, override) {
       const from = Math.floor(position);
       const to = from + 1;
       const blend = position - from;
@@ -212,7 +301,7 @@ export function createLibrary(canvas, stopCount, onLost) {
       const side = index % 2 === 0 ? -1 : 1;
       const hold = exit ? Math.max(0, 1 - exit / .31) : displayIndex >= 0
         ? Math.max(0, 1 - Math.abs(position - index) / .45) : 0;
-      const reading = hold * hold * (3 - 2 * hold);
+      const reading = override ?? hold * hold * (3 - 2 * hold);
       world(eye, from, 0, .92, 4.9);
       world(corner, to, 0, .92, 4.9);
       eye.lerp(corner, blend);
@@ -278,7 +367,7 @@ export function createLibrary(canvas, stopCount, onLost) {
           return ((corner.x * .5 + .5) * 100) + '% ' + ((.5 - corner.y * .5) * 100) + '%';
         }).join(',') + ')';
       }
-      if (displayIndex !== index || reading < .58) return null;
+      if (displayIndex !== index || reading < .36) return null;
       const half = planeWidth * .5;
       const top = planeHeight * .5 + 1.05;
       const bottom = 1.05 - planeHeight * .5;
@@ -294,6 +383,11 @@ export function createLibrary(canvas, stopCount, onLost) {
     dispose() {
       canvas.removeEventListener('webglcontextlost', lost);
       meshes.forEach(mesh => mesh.dispose());
+      pages.forEach(({ material }) => {
+        material.map.dispose();
+        material.dispose();
+      });
+      sheetGeometry.dispose();
       [cabinet, covers, foil, emissive, geometry, wood, dustGeometry, dustMaterial].forEach(resource => resource.dispose());
       renderer.dispose();
     },

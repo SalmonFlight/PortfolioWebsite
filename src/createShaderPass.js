@@ -38,9 +38,10 @@ export function createShaderPass(fragment) {
   }
   const resolution = gl.getUniformLocation(program, 'resolution');
   const time = gl.getUniformLocation(program, 'time');
+  const plunge = gl.getUniformLocation(program, 'plunge');
   return {
     canvas,
-    draw(width, height, seconds) {
+    draw(width, height, seconds, pull = 0) {
       if (gl.isContextLost() || width < 1 || height < 1) return false;
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
@@ -50,6 +51,7 @@ export function createShaderPass(fragment) {
       gl.useProgram(program);
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(time, seconds);
+      if (plunge !== null) gl.uniform1f(plunge, pull);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       return true;
     },

@@ -29,8 +29,9 @@ export default function BlackHole({ paused }) {
     function draw(now) {
       const time = reduced.matches ? 0 : paused ? elapsed.current : (now - start) * .001;
       if (!paused && !reduced.matches) elapsed.current = time;
+      const pull = paused || reduced.matches ? 0 : Number(stage?.dataset.plunge ?? 0);
       const scale = Math.min(1.2, 950 / Math.max(width, height));
-      if (pass?.draw(Math.round(width * scale), Math.round(height * scale), time)) {
+      if (pass?.draw(Math.round(width * scale), Math.round(height * scale), time, pull)) {
         context.drawImage(pass.canvas, 0, 0, width, height);
         return;
       }
@@ -49,7 +50,7 @@ export default function BlackHole({ paused }) {
         const dy = ((sy + time * (.002 + size * .002)) % 1) * height - y;
         const distance = Math.hypot(dx, dy);
         if (distance < radius) continue;
-        const bend = 1 + .075 * (radius / distance) ** 2;
+        const bend = 1 + (.075 + pull * .9) * (radius / distance) ** 2;
         context.fillStyle = 'rgba(220,228,255,' + (.12 + light * .48) * (.76 + .24 * Math.sin(time * 2 + sx * 60)) + ')';
         context.fillRect(x + dx * bend, y + dy * bend, size * 1.65 + .25, size * 1.65 + .25);
       }
@@ -57,7 +58,7 @@ export default function BlackHole({ paused }) {
       function disk(front) {
         context.save();
         context.translate(x, y);
-        context.rotate(-.13);
+        context.rotate(-.13 + pull * .23);
         for (const [offset, phase, intensity] of filaments) {
           const orbit = radius * (1.07 + offset * 1.75);
           const angle = phase * Math.PI + time * (.79 - offset * .34);
@@ -80,7 +81,7 @@ export default function BlackHole({ paused }) {
       context.fill();
       context.save();
       context.translate(x, y);
-      context.rotate(-.13);
+      context.rotate(-.13 + pull * .23);
       for (let side = 0; side < 2; side++) {
         for (let layer = 0; layer < 32; layer++) {
           const ratio = layer / 32;
