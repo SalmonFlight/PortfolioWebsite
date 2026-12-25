@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { projects } from './projectCatalog';
 import About from './components/sections/About';
 import Experience from './components/sections/Experience';
@@ -8,6 +8,7 @@ import Contact from './components/sections/contact';
 import Footer from './components/layout/footer';
 import BlackHole from './BlackHole';
 import Descent from './Descent';
+import Archive from './Archive';
 import useFlightNavigation from './useFlightNavigation';
 
 import './orbit.css';
@@ -20,11 +21,10 @@ const sections = [
 ];
 
 const experience = { id: 'experience', title: 'Experience', Content: Experience };
-const shelves = [
-  experience,
-  ...projects.map((project, index) => ({ ...project, id: 'project-' + project.id, logNumber: index + 1 })),
-  ...sections,
-];
+const projectStops = projects.map((project, index) => ({
+  ...project, id: 'project-' + project.id, logNumber: index + 1,
+}));
+const shelves = [experience, ...projectStops, ...sections];
 const destinations = [['experience', 'Experience'], ['work', 'Projects'], ...sections.map(({ id, title }) => [id, title])];
 
 function ProjectLog({ project }) {
@@ -56,32 +56,72 @@ function renderStop(stop) {
 }
 
 export default function App() {
-  const [paused, setPaused] = useState(false);
-  const { navigate, directFlight } = useFlightNavigation(paused);
+  const [archive, setArchive] = useState(() => {
+    const mode = new URLSearchParams(location.search).get('view');
+    return mode !== '3d';
+  });
+  const lastJourney = useRef(null);
+  const pendingScroll = useRef(null);
+  const { navigate, directFlight } = useFlightNavigation(archive);
 
   useEffect(() => {
+    if (archive) return;
+    const pending = pendingScroll.current;
+    pendingScroll.current = null;
+    if (pending && pending.top !== null) {
+      window.scrollTo({ top: pending.top, behavior: 'instant' });
+      return;
+    }
     const id = location.hash.slice(1);
     if (!id) return;
     const frame = requestAnimationFrame(() => {
       (document.getElementById(id + '-stop') ?? document.getElementById(id))?.scrollIntoView({ behavior: 'instant' });
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [archive]);
+
+  function chooseMode(nextArchive) {
+    if (archive === nextArchive) return;
+    const url = new URL(location.href);
+    if (nextArchive) {
+      lastJourney.current = { top: window.scrollY, hash: url.hash };
+      url.searchParams.set('view', 'index');
+      url.hash = 'arrival';
+    } else {
+      pendingScroll.current = { top: lastJourney.current?.top ?? 0 };
+      url.searchParams.set('view', '3d');
+      url.hash = lastJourney.current?.hash ?? 'arrival';
+    }
+    history.replaceState(history.state, '', url);
+    setArchive(nextArchive);
+  }
+
+  if (archive) {
+    return (
+      <div className="orbit" data-view="index">
+        <Archive projects={projectStops} experience={experience} sections={sections}
+          renderProject={project => <ProjectLog project={project} />}
+          onJourney={() => chooseMode(false)} />
+      </div>
+    );
+  }
 
   return (
-    <div className="orbit" onClick={navigate}>
+    <div className="orbit" data-view="3d" onClick={navigate}>
       <header className="orbit-header">
         <a className="orbit-brand" href="#arrival">Aaron</a>
         <nav aria-label="Portfolio" className="orbit-nav">
           {destinations.map(([id, name]) => <a key={id} href={'#' + (id === 'work' ? id : id + '-stop')}>{name}</a>)}
         </nav>
-        <button className="orbit-motion" onClick={() => setPaused(value => !value)}
-          aria-pressed={paused}>{paused ? 'Resume motion' : 'Pause motion'}</button>
+        <div className="orbit-mode" role="group" aria-label="Portfolio view">
+          <button type="button" aria-pressed="true" onClick={() => chooseMode(false)}>3D journey</button>
+          <button type="button" onClick={() => chooseMode(true)}>Project index</button>
+        </div>
       </header>
       <main>
-        <Descent paused={paused} directFlight={directFlight} stops={shelves} renderStop={renderStop}>
+        <Descent paused={false} directFlight={directFlight} stops={shelves} renderStop={renderStop}>
         <section className="orbit-arrival">
-          <div className="orbit-visual"><BlackHole paused={paused} /></div>
+          <div className="orbit-visual"><BlackHole paused={false} /></div>
           <div className="wrap orbit-intro">
             <p className="orbit-kicker">Open to opportunities</p>
             <h1>Aaron</h1>
